@@ -128,35 +128,39 @@
   // Fractional side-chain length is used only to animate between physical examples.
   let length=selected+1, fold=0, frame=0;
   const transitions = {length:null, fold:null};
+  let tailFocusStart=null,tailFocus=0;
 
-  // Pre-light the sphere textures once. The large softbox and narrow reflection
-  // from its opposite side give the graphite, porcelain and mint their form.
+  // Light the steel, ice, mint, and pearl swatches with a broad softbox.
+  // Small differences in exposure distinguish the terminal carbon and motifs.
   const palettes = {
-    carbon: {body:[.18,.245,.295],light:[.72,.84,.95],gloss:.63},
-    hydrogen: {body:[.49,.525,.53],light:[.96,.97,.93],gloss:.60},
-    oxygen: {body:[.66,.27,.21],light:[1,.74,.62],gloss:.66},
-    alkyl: {body:[.10,.47,.365],light:[.70,.97,.85],gloss:.68},
-    tip: {body:[.17,.64,.475],light:[.82,1,.89],gloss:.69},
-    ring: {body:[.18,.38,.50],light:[.69,.88,.98],gloss:.66},
-    linker: {body:[.61,.29,.20],light:[1,.77,.64],gloss:.63}
+    carbon: {swatch:'#537C99',exposure:.80,gloss:.54},
+    ring: {swatch:'#537C99',exposure:1,gloss:.58},
+    hydrogen: {swatch:'#CAD9DC',exposure:.89,gloss:.42},
+    oxygen: {swatch:'#78C9EA',exposure:1,gloss:.57},
+    linker: {swatch:'#78C9EA',exposure:.91,gloss:.54},
+    alkyl: {swatch:'#68E5BA',exposure:.81,gloss:.53},
+    tip: {swatch:'#68E5BA',exposure:1,gloss:.55}
   };
   const lights = [[-.46,-.67,.58],[.75,-.24,-.47]];
+  const softbox=[.88,.95,1],edgeLight=[.63,.87,1];
   const dot = (x,y,z,light) => Math.max(0,x*light[0]+y*light[1]+z*light[2]);
-  function sphereTexture({body,light,gloss}) {
+  function sphereTexture({swatch,exposure,gloss}) {
+    const body=swatch.slice(1).match(/../g).map(hex=>parseInt(hex,16)/255);
     const n=208, tex=document.createElement('canvas'); tex.width=tex.height=n;
     const c=tex.getContext('2d'), pixels=c.createImageData(n,n);
     for(let iy=0;iy<n;iy++) for(let ix=0;ix<n;ix++) {
       const x=(ix+.5)*2/n-1, y=(iy+.5)*2/n-1, rr=x*x+y*y;
       if(rr>=1) continue;
       const z=Math.sqrt(1-rr), diffuse=dot(x,y,z,lights[0]);
-      const spec=.44*Math.exp(-6.2*((x+.29)**2+(y+.63)**2))
-                +.145*Math.exp(-23*((x+.32)**2+(y+.68)**2));
-      const rim=.27*(1-z)**2 + .45*dot(x,y,z,lights[1])**2.8;
-      const bounce=.07*Math.exp(-9*((x-.37)**2+(y-.54)**2));
+      const spec=.39*Math.exp(-4.2*(x+.32)**2-7.6*(y+.57)**2)
+                +.075*Math.exp(-17*((x+.35)**2+(y+.60)**2));
+      const rim=.10*(1-z)**2 + .27*dot(x,y,z,lights[1])**2.8;
+      const bounce=.035*Math.exp(-9*((x-.37)**2+(y-.54)**2));
       const dust=(Math.sin(ix*12.99+iy*78.23)*4375.5)%1*.009*(.35+diffuse);
       const p=4*(iy*n+ix);
       for(let i=0;i<3;i++) {
-        const lit=body[i]*(.46+1.03*diffuse+.24*z)+light[i]*(gloss*spec+rim+bounce)+dust;
+        const lit=body[i]*exposure*(.26+.71*diffuse+.19*z)
+          +softbox[i]*(gloss*spec+bounce)+edgeLight[i]*rim+dust;
         pixels.data[p+i]=Math.round(255*clamp(lit,0,1));
       }
       pixels.data[p+3]=Math.round(255*clamp((1-Math.sqrt(rr))*n/2,0,1));
@@ -214,9 +218,19 @@
     shadow.addColorStop(.65,'rgba(7,15,19,0)');shadow.addColorStop(1,'rgba(7,15,19,.42)');
     ctx.fillStyle=shadow;ctx.fillRect(0,-r,len,r*2);ctx.restore();
   }
-  function ball(p,r,material,opacity=1) {
+  function ball(p,r,material,opacity=1,focus=0) {
     if(opacity<.008||r<.35) return;
     ctx.globalAlpha=opacity;ctx.drawImage(sprites[material],p.x-r,p.y-r,2*r,2*r);ctx.globalAlpha=1;
+    if(focus<=0)return;
+    ctx.save();ctx.globalAlpha=opacity*focus;
+    const glow=ctx.createRadialGradient(p.x-r*.23,p.y-r*.30,r*.05,p.x,p.y,r);
+    glow.addColorStop(0,'rgba(210,255,233,.62)');
+    glow.addColorStop(.65,'rgba(109,255,196,.28)');
+    glow.addColorStop(1,'rgba(160,255,217,.10)');
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p.x,p.y,r*.99,0,2*Math.PI);ctx.fill();
+    ctx.strokeStyle='rgba(191,255,226,.68)';ctx.lineWidth=Math.max(1,r*.045);
+    ctx.beginPath();ctx.arc(p.x,p.y,r*.94,Math.PI,Math.PI*1.79);ctx.stroke();
+    ctx.restore();
   }
   function state(atom) {
     if(!atom.layer) return {position:atom.point,amount:1};
@@ -245,6 +259,8 @@
     ctx.save();ctx.globalAlpha=alpha;ctx.translate(p.x,p.y);
     ctx.fillStyle='#f1fffa';ctx.strokeStyle='#d3f3ec';ctx.lineWidth=Math.max(1.3,r*.045);
     ctx.textBaseline='middle';ctx.textAlign='center';
+    ctx.shadowColor='rgba(3,21,34,.82)';ctx.shadowBlur=Math.max(2,r*.09);
+    ctx.shadowOffsetY=Math.max(1,r*.025);
     ctx.font='600 '+Math.round(r*.40)+'px Arial, sans-serif';
     if(kind===0) {
       const radius=.34*r,cy=-.19*r;
@@ -305,7 +321,8 @@
       if(atom.element==='H')material='hydrogen';
       else if(atom.element==='O')material='oxygen';
       else if(atom.group===2)material=terminal?'tip':'alkyl';
-      parts.push({depth:q.z,paint:()=>ball(q,radius,material,atomAlpha*amount)});
+      const focus=atom.element==='C'&&atom.group===2&&atom.layer===selected+1?tailFocus:0;
+      parts.push({depth:q.z,paint:()=>ball(q,radius,material,atomAlpha*amount,focus)});
     }
     if(atomAlpha>.001) {
       for(const [aId,bId,order] of bonds) {
@@ -324,7 +341,9 @@
       }
       projectedCenters.forEach((q,i)=>{
         const r=quotientRadii[i]*q.s*motifSize,mat=['ring','linker','tip'][i];
-        parts.push({depth:q.z+.15,paint:()=>{ball(q,r,mat,motifAlpha);label(q,i,r,motifAlpha);}});
+        parts.push({depth:q.z+.15,paint:()=>{
+          ball(q,r,mat,motifAlpha,i===2?tailFocus:0);label(q,i,r,motifAlpha);
+        }});
       });
     }
     parts.sort((a,b)=>a.depth-b.depth).forEach(part=>part.paint());
@@ -348,17 +367,27 @@
       fold=advance(transitions.fold,now);
       if(now>=transitions.fold.start+transitions.fold.duration) transitions.fold=null;
     }
+    if(tailFocusStart!==null) {
+      const t=clamp((now-tailFocusStart)/500,0,1);
+      tailFocus=ease(t/.29)*(1-ease((t-.29)/.71));
+      if(t===1)tailFocusStart=null;
+    }
     draw();
-    if(transitions.length||transitions.fold) frame=requestAnimationFrame(animate);
+    scheduleFrame();
+  }
+  function scheduleFrame() {
+    if(!frame&&(transitions.length||transitions.fold||tailFocusStart!==null))
+      frame=requestAnimationFrame(animate);
   }
   function transition(channel,from,to,duration) {
     if(reducedMotion.matches||Math.abs(to-from)<.001) {
       transitions[channel]=null;
       if(channel==='fold')fold=to;else length=to;
-      draw();return;
+      draw();
+    } else {
+      transitions[channel]={from,to,start:performance.now(),duration};
     }
-    transitions[channel]={from,to,start:performance.now(),duration};
-    if(!frame)frame=requestAnimationFrame(animate);
+    scheduleFrame();
   }
   function describe() {
     const compound=compounds[selected];
@@ -367,14 +396,22 @@
       : 'Ball-and-stick structure. The alkyl tail is highlighted in mint.';
     canvas.setAttribute('aria-label',compound.name+'. '+details+' Drag or use arrow keys to rotate.');
   }
-  function selectCompound() {
-    selected=clamp(Number(slider.value),0,3);
+  function updateCompoundInfo() {
     const compound=compounds[selected];
     if(nameOutput)nameOutput.textContent=compound.name;
     if(scoreOutput)scoreOutput.textContent=compound.logP;
     slider.setAttribute('aria-valuetext',compound.name+', experimental log P '+compound.logP);
     describe();
-    transition('length',length,selected+1,340+110*Math.abs(selected+1-length));
+  }
+  function selectCompound() {
+    const next=clamp(Number(slider.value),0,3);
+    if(next===selected)return;
+    selected=next;
+    updateCompoundInfo();
+    const distance=Math.abs(selected+1-length),duration=340+110*distance;
+    tailFocus=0;
+    tailFocusStart=reducedMotion.matches?null:performance.now()+(distance<.001?0:.70*duration);
+    transition('length',length,selected+1,duration);
   }
   function selectMode(mode) {
     representation=mode==='motifs'?1:0;
@@ -410,5 +447,12 @@
   });
   if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);
   else window.addEventListener('resize',resize);
-  resize();selectCompound();
+  reducedMotion.addEventListener?.('change',event=>{
+    if(!event.matches)return;
+    transitions.length=transitions.fold=null;
+    tailFocusStart=null;tailFocus=0;length=selected+1;fold=representation;
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;draw();
+  });
+  resize();updateCompoundInfo();
 })();

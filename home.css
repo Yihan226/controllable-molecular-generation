@@ -113,7 +113,10 @@ h1 span { display: block; }
 .research-links a:is(:hover, :focus-visible) .link-arrow { transform: translateX(.27rem); }
 .molecular-exhibit { align-self: center; min-width: 0; width: 100%; }
 #molecule-viewer { min-width: 0; width: 100%; }
-.molecular-exhibit #molecule-viewer .mol-stage { aspect-ratio: 1.8; }
+.molecular-exhibit #molecule-viewer .mol-stage {
+  aspect-ratio: 1.8;
+  background: radial-gradient(ellipse 46% 48% at 52% 49%, rgba(51, 124, 120, .24), rgba(33, 90, 91, .12) 53%, transparent 100%);
+}
 .property-panel {
   width: min(84%, 34rem); margin: .8rem auto 0; padding-top: .7rem;
   border-top: 1px solid var(--rule);
@@ -186,9 +189,16 @@ h1 span { display: block; }
 .film + .film { border-left: 1px solid var(--rule); padding-left: clamp(.8rem, 2.9vw, 3.1rem); }
 .poster {
   flex: 0 0 auto; width: 33%; max-width: 12rem; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
-  display: block; border: 1px solid #263e49; border-radius: 3px; background: #102431;
+  display: block; position: relative; overflow: hidden;
+  border: 1px solid #263e49; border-radius: 3px; background: #102431;
   transition: border-color 180ms ease-out;
 }
+.poster img, .poster video {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  object-fit: cover; pointer-events: none;
+}
+.poster video { opacity: 0; }
+.poster.is-previewing video { opacity: 1; }
 .film-info { flex: 1; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .38rem .65rem; min-width: 0; }
 .film-info strong {
   font-size: clamp(1.35rem, 2.45vw, 2.7rem); font-weight: 620; line-height: 1.1; letter-spacing: -.062em;

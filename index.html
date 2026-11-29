@@ -11,8 +11,9 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%2307141b'/%3E%3Cpath d='m32 10 20 11v22L32 54 12 43V21Z' stroke='%2389e7cc' stroke-width='5' fill='none'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="home.css?v=parabens-2">
-  <script src="assets/molecule.js?v=parabens-2" defer></script>
+  <link rel="stylesheet" href="home.css?v=parabens-3">
+  <script src="assets/molecule.js?v=parabens-3" defer></script>
+  <script src="assets/film-previews.js?v=parabens-3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,7 +72,10 @@
       <section class="films" id="films" aria-labelledby="film-heading" tabindex="-1">
         <h2 class="sr-only" id="film-heading">Research films</h2>
         <a class="film" href="comole/index.html#film">
-          <img class="poster" src="assets/comole-poster.webp" alt="" width="1920" height="1080">
+          <span class="poster">
+            <img src="assets/comole-poster.webp" alt="" width="1920" height="1080">
+            <video data-src="assets/comole-preview.mp4" preload="none" muted playsinline aria-hidden="true" tabindex="-1"></video>
+          </span>
           <span class="film-info">
             <strong>CoMole</strong>
             <span class="duration"><span class="sr-only">Watch film, </span><i class="play" aria-hidden="true"></i>3:00</span>
@@ -82,7 +86,10 @@
           </span>
         </a>
         <a class="film" href="graphfdm/index.html#film">
-          <img class="poster" src="assets/graphfdm-poster.webp" alt="" width="1920" height="1080">
+          <span class="poster">
+            <img src="assets/graphfdm-poster.webp" alt="" width="1920" height="1080">
+            <video data-src="assets/graphfdm-preview.mp4" preload="none" muted playsinline aria-hidden="true" tabindex="-1"></video>
+          </span>
           <span class="film-info">
             <strong>GraphFDM</strong>
             <span class="duration"><span class="sr-only">Watch film, </span><i class="play" aria-hidden="true"></i>3:39</span>
