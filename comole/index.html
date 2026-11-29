@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07151b">
+  <title>CoMole · Controllable Molecular Generative Foundation Models</title>
+  <meta name="description" content="How does the decision space affect validity and property control? Apply reinforcement learning in a motif-aware decision space.">
+  <meta property="og:title" content="CoMole · Controllable Molecular Generative Foundation Models">
+  <meta property="og:description" content="Apply reinforcement learning in a motif-aware decision space.">
+  <link rel="stylesheet" href="../project.css">
+  <script src="../project.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="Yihan Zhu · research home"><strong>Yihan Zhu</strong><span class="institution">University of Notre Dame</span></a>
+      <nav aria-label="On this page"><a href="../index.html">Research</a><a href="#results">Results</a><a href="#film">Film</a></nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="paper-name">
+      <div>
+        <p class="overline">NeurIPS 2026</p>
+        <h1 id="paper-name">CoMole</h1>
+        <p class="full-title">Controllable Molecular Generative Foundation Models</p>
+        <p class="authors">Yihan Zhu, Yuhan Liu, Weijiang Li, Tengfei Luo, Meng Jiang</p>
+        <p class="question">How does the decision space affect validity and property control?</p>
+        <div class="actions">
+          <a class="primary" href="#t=0" data-time="0"><span class="play" aria-hidden="true"></span>Watch film · 3:00</a>
+          <a class="action" href="https://arxiv.org/abs/2605.15354">Read paper</a><a class="action" href="https://github.com/Yihan226/CoMole">Code</a>
+        </div>
+      </div>
+      <div>
+        <div class="approach-head"><h2>Approach</h2><p>Apply reinforcement learning in a motif-aware decision space.</p></div>
+        <figure>
+                <a class="zoomable" href="../assets/comole-method.webp" data-figure-title="CoMole method, Figure 1" aria-label="Enlarge CoMole method, Figure 1">
+                  <img src="../assets/comole-method.webp" alt="CoMole Figure 1. A motif tokenizer groups connected atoms. The diagram compares atom-level and motif-aware reinforcement learning over the reverse denoising process." loading="eager" decoding="async"><span class="enlarge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4H20v5.5M20 4l-7 7M9.5 20H4v-5.5M4 20l7-7"/></svg></span>
+                </a>
+                <figcaption>A motif can encode an entire ring. The policy learns how to select and connect these units to reach a target property. <a class="caption-jump" href="#t=85" data-time="85">See the motif transition.</a></figcaption>
+              </figure>
+        
+      </div>
+    </section>
+    <section id="results" class="section fig-grid" aria-labelledby="results-title">
+      <div>
+        <h2 id="results-title">Results</h2>
+        <p class="metric"><strong>48.2%</strong><span>lower average error on the polymer DFT benchmark.</span></p>
+        <p class="measure">Average mean absolute error (MAE) falls from 0.6002 with Graph DiT to 0.3111 with CoMole. Each task specifies one target property.</p>
+      </div>
+      <div>
+        <figure>
+                <a class="zoomable" href="../assets/comole-results.webp" data-figure-title="CoMole benchmark results" aria-label="Enlarge CoMole benchmark results">
+                  <img src="../assets/comole-results.webp" alt="Three benchmark comparisons in the CoMole film. Gas permeability MAE decreases from 0.7817 to 0.4315, polymer DFT MAE from 0.6002 to 0.3111, and average drug-related rank improves from 2.6667 to 1.0000." loading="lazy" decoding="async"><span class="enlarge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4H20v5.5M20 4l-7 7M9.5 20H4v-5.5M4 20l7-7"/></svg></span>
+                </a>
+                <figcaption>CoMole ranks first in controllability on nine individual targets across materials and drug discovery.</figcaption>
+              </figure>
+        <details><summary>Polymer DFT results, Table 2</summary><figure>
+                <a class="zoomable" href="../assets/comole-table.webp" data-figure-title="Polymer DFT results, Table 2" aria-label="Enlarge Polymer DFT results, Table 2">
+                  <img src="../assets/comole-table.webp" alt="Table 2 of the CoMole paper, showing target-by-target errors, average MAE and validity for the polymer DFT benchmark." loading="lazy" decoding="async"><span class="enlarge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4H20v5.5M20 4l-7 7M9.5 20H4v-5.5M4 20l7-7"/></svg></span>
+                </a>
+                
+              </figure></details>
+      </div>
+    </section>
+    <section id="film" class="section" aria-labelledby="film-title">
+      <div class="film-head"><h2 id="film-title">Research film</h2><p>3:00 · English subtitles</p></div>
+      <div class="film-grid">
+        <video controls playsinline preload="metadata" poster="../assets/comole-poster.webp" aria-label="CoMole research film with English subtitles">
+          <source src="../assets/comole.mp4" type="video/mp4">
+          <a href="../assets/comole.mp4">Download the CoMole film.</a>
+        </video>
+        <nav class="chapters" aria-label="Film chapters"><h3 class="chapter-title">Chapters</h3><ol><li><a href="#t=0" data-time="0"><time datetime="PT0S">0:00</time><span>Molecular inverse design</span></a></li>
+<li><a href="#t=62" data-time="62"><time datetime="PT62S">1:02</time><span>Atom-level decisions</span></a></li>
+<li><a href="#t=85" data-time="85"><time datetime="PT85S">1:25</time><span>Motif-aware decisions</span></a></li>
+<li><a href="#t=126" data-time="126"><time datetime="PT126S">2:06</time><span>Training framework</span></a></li>
+<li><a href="#t=158" data-time="158"><time datetime="PT158S">2:38</time><span>Benchmark results</span></a></li></ol></nav>
+      </div>
+    </section>
+    <footer class="next"><a href="../index.html">All research</a><a href="../graphfdm/index.html">Explore <strong>GraphFDM</strong></a></footer>
+  </main>
+</body>
+</html>

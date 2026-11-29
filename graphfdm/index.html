@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07151b">
+  <title>GraphFDM · Graph Forward Distribution Matching for Molecular Inverse Design</title>
+  <meta name="description" content="How can we improve multi-property control while preserving structural validity? Fit a reward-tilted distribution of valid graphs through weighted denoising.">
+  <meta property="og:title" content="GraphFDM · Graph Forward Distribution Matching for Molecular Inverse Design">
+  <meta property="og:description" content="Fit a reward-tilted distribution of valid graphs through weighted denoising.">
+  <link rel="stylesheet" href="../project.css">
+  <script src="../project.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="Yihan Zhu · research home"><strong>Yihan Zhu</strong><span class="institution">University of Notre Dame</span></a>
+      <nav aria-label="On this page"><a href="../index.html">Research</a><a href="#results">Results</a><a href="#film">Film</a></nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="paper-name">
+      <div>
+        <p class="overline">Preprint · 2026</p>
+        <h1 id="paper-name">GraphFDM</h1>
+        <p class="full-title">Graph Forward Distribution Matching for Molecular Inverse Design</p>
+        <p class="authors">Yihan Zhu, Yuhan Liu, Brett Savoie, Tengfei Luo, Meng Jiang</p>
+        <p class="question">How can we improve multi-property control while preserving structural validity?</p>
+        <div class="actions">
+          <a class="primary" href="#t=0" data-time="0"><span class="play" aria-hidden="true"></span>Watch film · 3:39</a>
+          <a class="action" href="https://arxiv.org/abs/2609.32056">Read paper</a>
+        </div>
+      </div>
+      <div>
+        <div class="approach-head"><h2>Approach</h2><p>Fit a reward-tilted distribution of valid graphs through weighted denoising.</p></div>
+        <figure>
+                <a class="zoomable" href="../assets/graphfdm-method.webp" data-figure-title="GraphFDM method, Figure 1" aria-label="Enlarge GraphFDM method, Figure 1">
+                  <img src="../assets/graphfdm-method.webp" alt="GraphFDM Figure 1. Valid molecules from the current generator receive reward-dependent weights and supply targets for learning from freshly noised graphs." loading="eager" decoding="async"><span class="enlarge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4H20v5.5M20 4l-7 7M9.5 20H4v-5.5M4 20l7-7"/></svg></span>
+                </a>
+                <figcaption>The model samples complete molecules and scores the valid ones. A molecule’s reward sets the weight for reconstructing its clean graph after fresh noising. <a class="caption-jump" href="#t=127" data-time="127">Follow one molecule through training.</a></figcaption>
+              </figure>
+        <details>
+                <summary>Structural distribution control</summary>
+                <p>Graph size counts the active atoms or motifs. The target distribution can favor certain sizes and particular structures within each size. The same sample weights train size prediction and denoising.</p>
+                <figure>
+                <a class="zoomable" href="../assets/graphfdm-size.webp" data-figure-title="Target-conditioned size sampling" aria-label="Enlarge Target-conditioned size sampling">
+                  <img src="../assets/graphfdm-size.webp" alt="Illustration from the film comparing a fixed graph-size prior with a target-conditioned graph-size distribution." loading="lazy" decoding="async"><span class="enlarge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4H20v5.5M20 4l-7 7M9.5 20H4v-5.5M4 20l7-7"/></svg></span>
+                </a>
+                
+              </figure>
+              </details>
+      </div>
+    </section>
+    <section id="results" class="section fig-grid" aria-labelledby="results-title">
+      <div>
+        <h2 id="results-title">Results</h2>
+        <p class="metric"><strong>31.5%</strong><span>lower average error across four simultaneous polymer targets.</span></p>
+        <p class="measure">Average MAE falls from 0.743 with CoMole to 0.509 with GraphFDM. On the same benchmark, 98.6% of samples are valid before post-processing and 99.1% afterward.</p>
+      </div>
+      <div>
+        <figure>
+                <a class="zoomable" href="../assets/graphfdm-results.webp" data-figure-title="GraphFDM benchmark results" aria-label="Enlarge GraphFDM benchmark results">
+                  <img src="../assets/graphfdm-results.webp" alt="GraphFDM experiment results. Compared to CoMole the polymer average MAE drops from 0.743 to 0.509. Across individual QM9 properties normalized error is below the strongest external baseline." loading="lazy" decoding="async"><span class="enlarge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4H20v5.5M20 4l-7 7M9.5 20H4v-5.5M4 20l7-7"/></svg></span>
+                </a>
+                <figcaption>The polymer task specifies synthetic accessibility and three gas permeabilities together. The QM9 comparison reports error separately for each property.</figcaption>
+              </figure>
+        <details><summary>Joint polymer results, Table 1</summary><figure>
+                <a class="zoomable" href="../assets/graphfdm-table.webp" data-figure-title="Joint polymer results, Table 1" aria-label="Enlarge Joint polymer results, Table 1">
+                  <img src="../assets/graphfdm-table.webp" alt="Table 1 of the GraphFDM paper, showing joint polymer property control, average MAE and validity across methods." loading="lazy" decoding="async"><span class="enlarge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4H20v5.5M20 4l-7 7M9.5 20H4v-5.5M4 20l7-7"/></svg></span>
+                </a>
+                
+              </figure></details>
+      </div>
+    </section>
+    <section id="film" class="section" aria-labelledby="film-title">
+      <div class="film-head"><h2 id="film-title">Research film</h2><p>3:39 · English subtitles</p></div>
+      <div class="film-grid">
+        <video controls playsinline preload="metadata" poster="../assets/graphfdm-poster.webp" aria-label="GraphFDM research film with English subtitles">
+          <source src="../assets/graphfdm.mp4" type="video/mp4">
+          <a href="../assets/graphfdm.mp4">Download the GraphFDM film.</a>
+        </video>
+        <nav class="chapters" aria-label="Film chapters"><h3 class="chapter-title">Chapters</h3><ol><li><a href="#t=0" data-time="0"><time datetime="PT0S">0:00</time><span>Molecular inverse design</span></a></li>
+<li><a href="#t=66" data-time="66"><time datetime="PT66S">1:06</time><span>Multi-property control</span></a></li>
+<li><a href="#t=117" data-time="117"><time datetime="PT117S">1:57</time><span>Reward-weighted denoising</span></a></li>
+<li><a href="#t=142" data-time="142"><time datetime="PT142S">2:22</time><span>Structural distribution control</span></a></li>
+<li><a href="#t=184" data-time="184"><time datetime="PT184S">3:04</time><span>Benchmark results</span></a></li></ol></nav>
+      </div>
+    </section>
+    <footer class="next"><a href="../index.html">All research</a><a href="../comole/index.html">Explore <strong>CoMole</strong></a></footer>
+  </main>
+</body>
+</html>

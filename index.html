@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07141b">
+  <title>Controllable Molecular Generation · Yihan Zhu</title>
+  <meta name="description" content="Explore CoMole and GraphFDM, two research projects on generating chemically valid molecules with target properties. Read the methods and watch the research films.">
+  <meta property="og:title" content="Controllable Molecular Generation · Yihan Zhu">
+  <meta property="og:description" content="Two research films and methods for controlling the properties of generated molecules.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%2307141b'/%3E%3Cpath d='m32 10 20 11v22L32 54 12 43V21Z' stroke='%2389e7cc' stroke-width='5' fill='none'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="home.css">
+  <script src="assets/molecule.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page">
+    <header class="masthead">
+      <div class="identity">
+        <a class="name" href="index.html" aria-label="Yihan Zhu, home">Yihan Zhu</a>
+        <span class="institution">University of Notre Dame</span>
+      </div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#research">Research</a>
+        <a href="#films">Films</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="site-title">
+        <div class="hero-copy">
+          <h1 id="site-title"><span>Controllable</span> <span>Molecular</span> <span>Generation</span></h1>
+          <p class="research-question">How can we generate valid molecules with the properties we want?</p>
+          <nav id="research" class="research-links" aria-label="Explore the research" tabindex="-1">
+            <a href="comole/index.html">Explore CoMole <span class="link-arrow" aria-hidden="true"></span></a>
+            <a href="graphfdm/index.html">Explore GraphFDM <span class="link-arrow" aria-hidden="true"></span></a>
+          </nav>
+        </div>
+        <div id="molecule-viewer"></div>
+      </section>
+
+      <section class="films" id="films" aria-labelledby="film-heading" tabindex="-1">
+        <h2 class="sr-only" id="film-heading">Research films</h2>
+        <a class="film" href="comole/index.html#film" aria-label="Watch the CoMole film, 3 minutes">
+          <img class="poster" src="assets/comole-poster.webp" alt="" width="1920" height="1080">
+          <span class="film-info"><strong>CoMole</strong><span class="duration"><i class="play" aria-hidden="true"></i>3:00</span></span>
+        </a>
+        <a class="film" href="graphfdm/index.html#film" aria-label="Watch the GraphFDM film, 3 minutes 39 seconds">
+          <img class="poster" src="assets/graphfdm-poster.webp" alt="" width="1920" height="1080">
+          <span class="film-info"><strong>GraphFDM</strong><span class="duration"><i class="play" aria-hidden="true"></i>3:39</span></span>
+        </a>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
