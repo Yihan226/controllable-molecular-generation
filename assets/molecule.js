@@ -90,10 +90,12 @@
   const between = (a,b,f) => a.map((v,k)=>mix(v,b[k],f));
   const smooth = t => t*t*(3-2*t);
   const ease = t => smooth(clamp(t,0,1));
-  const paletteRadius = {C:.52,H:.25,O:.52};
-  const quotientRadii = [1.16,.95,.99];
-  const ringCenter = [0,0,0];
-  const esterCenter = byId.EC.point.map((v,k)=>(v+byId.EO.point[k]+byId.EX.point[k])/3);
+  const paletteRadius = {C:.425,H:.176,O:.35};
+  const filmZ = -.40;
+  const filmTilt = -.27;
+  const filmCorners = [[-1.70,1.60],[1.70,1.60],[1.70,-1.60],[-1.70,-1.60]]
+    .map(([x,y])=>[x*Math.cos(filmTilt)-y*Math.sin(filmTilt),
+                    x*Math.sin(filmTilt)+y*Math.cos(filmTilt),filmZ]);
 
   const style = document.createElement('style');
   style.textContent = `
@@ -112,62 +114,70 @@
   document.head.append(style);
   host.insertAdjacentHTML('afterbegin', `<canvas class="mol-stage" tabindex="0" role="img"></canvas>
     <div class="mol-control"><div class="mol-switch" role="group" aria-label="Molecular representation">
-      <button type="button" aria-pressed="true" data-mode="atoms">Atoms</button>
-      <button type="button" aria-pressed="false" data-mode="motifs">Motifs</button>
+      <button type="button" aria-pressed="false" data-mode="atoms">Atoms</button>
+      <button type="button" aria-pressed="true" data-mode="motifs">Motifs</button>
     </div></div><span aria-live="polite" class="mol-sr"></span>`);
   const canvas = host.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  const filmCanvas = document.createElement('canvas');
+  const filmContext = filmCanvas.getContext('2d');
+  const stops = document.querySelectorAll('.property-stops span');
   const buttons = Array.from(host.querySelectorAll('button[data-mode]'));
   const announcement = host.querySelector('.mol-sr');
   const nameOutput = document.getElementById('compound-name');
   const scoreOutput = document.getElementById('logp-value');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let yaw=.43,pitch=-.53,roll=-.10,w=0,h=0,ratio=1,sceneScale=1,midX=0,midY=0;
-  let selected = clamp(Number.parseInt(slider.value,10)||0,0,3), representation=0;
+  let yaw=.28,pitch=-.58,roll=.10,w=0,h=0,ratio=1,sceneScale=1,midX=0,midY=0;
+  let selected = clamp(Number.parseInt(slider.value,10)||0,0,3), representation=1;
   // Fractional side-chain length is used only to animate between physical examples.
-  let length=selected+1, fold=0, frame=0;
-  const transitions = {length:null, fold:null};
+  let length=selected+1, filmOpacity=1, frame=0;
+  const transitions = {length:null, film:null};
   let tailFocusStart=null,tailFocus=0;
 
-  // Light the steel, ice, mint, and pearl swatches with a broad softbox.
-  // Small differences in exposure distinguish the terminal carbon and motifs.
-  const palettes = {
-    carbon: {swatch:'#537C99',exposure:.80,gloss:.54},
-    ring: {swatch:'#537C99',exposure:1,gloss:.58},
-    hydrogen: {swatch:'#CAD9DC',exposure:.89,gloss:.42},
-    oxygen: {swatch:'#78C9EA',exposure:1,gloss:.57},
-    linker: {swatch:'#78C9EA',exposure:.91,gloss:.54},
-    alkyl: {swatch:'#68E5BA',exposure:.81,gloss:.53},
-    tip: {swatch:'#68E5BA',exposure:1,gloss:.55}
+  // The materials share a studio light. Graphite scatters the softbox broadly,
+  // satin oxygen carries a tighter reflection, and pearl picks up a brighter fill.
+  const materials = {
+    carbon:   {shadow:[3,6,8], diffuse:[70,74,81], sheen:[119,116,116], glint:[7,5,3], rim:43, bounce:0, grain:35},
+    oxygen:   {shadow:[12,51,34], diffuse:[111,192,175], sheen:[71,4,21], glint:[31,2,22], rim:10, bounce:0, grain:1.8},
+    hydrogen: {shadow:[59,61,62], diffuse:[141,147,155], sheen:[69,61,53], glint:[6,5,4], rim:9, bounce:24, grain:3}
   };
-  const lights = [[-.46,-.67,.58],[.75,-.24,-.47]];
-  const softbox=[.88,.95,1],edgeLight=[.63,.87,1];
-  const dot = (x,y,z,light) => Math.max(0,x*light[0]+y*light[1]+z*light[2]);
-  function sphereTexture({swatch,exposure,gloss}) {
-    const body=swatch.slice(1).match(/../g).map(hex=>parseInt(hex,16)/255);
-    const n=208, tex=document.createElement('canvas'); tex.width=tex.height=n;
-    const c=tex.getContext('2d'), pixels=c.createImageData(n,n);
-    for(let iy=0;iy<n;iy++) for(let ix=0;ix<n;ix++) {
-      const x=(ix+.5)*2/n-1, y=(iy+.5)*2/n-1, rr=x*x+y*y;
-      if(rr>=1) continue;
-      const z=Math.sqrt(1-rr), diffuse=dot(x,y,z,lights[0]);
-      const spec=.39*Math.exp(-4.2*(x+.32)**2-7.6*(y+.57)**2)
-                +.075*Math.exp(-17*((x+.35)**2+(y+.60)**2));
-      const rim=.10*(1-z)**2 + .27*dot(x,y,z,lights[1])**2.8;
-      const bounce=.035*Math.exp(-9*((x-.37)**2+(y-.54)**2));
-      const dust=(Math.sin(ix*12.99+iy*78.23)*4375.5)%1*.009*(.35+diffuse);
-      const p=4*(iy*n+ix);
-      for(let i=0;i<3;i++) {
-        const lit=body[i]*exposure*(.26+.71*diffuse+.19*z)
-          +softbox[i]*(gloss*spec+bounce)+edgeLight[i]*rim+dust;
-        pixels.data[p+i]=Math.round(255*clamp(lit,0,1));
-      }
-      pixels.data[p+3]=Math.round(255*clamp((1-Math.sqrt(rr))*n/2,0,1));
+  function sphereTexture(material) {
+    const n=192, texture=document.createElement('canvas');
+    texture.width=texture.height=n;
+    const surface=texture.getContext('2d'), pixels=surface.createImageData(n,n);
+    // Fixed, two-scale grain stays stable across animation and resampling.
+    let seed=16057;
+    function noise() {
+      seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+      return seed/4294967296-.5;
     }
-    c.putImageData(pixels,0,0); return tex;
+    const tiles=new Float32Array((n/2)**2);
+    for(let i=0;i<tiles.length;i++) tiles[i]=noise();
+    for(let iy=0;iy<n;iy++) for(let ix=0;ix<n;ix++) {
+      const x=(ix+.5)*2/n-1, y=(iy+.5)*2/n-1;
+      const radius=Math.hypot(x,y);
+      if(radius>=1) continue;
+      const z=Math.sqrt(1-radius*radius);
+      const incidence=-.52*x-.76*y+.40*z;
+      const diffuse=(incidence+Math.sqrt(incidence*incidence+.16))*.5;
+      const sheen=Math.exp(-4.8*(x+.43)**2-5.8*(y+.66)**2);
+      const glint=Math.exp(-27*(x+.49)**2-31*(y+.63)**2);
+      const rim=(1-z)**2*material.rim;
+      const bounce=material.bounce && material.bounce*Math.exp(-10*(x+.58)**2-25*(y-.62)**2);
+      const grain=(noise()*.85+tiles[(iy>>1)*(n/2)+(ix>>1)]*.8)
+        *material.grain*(.10+diffuse)*(1-.30*sheen);
+      const offset=4*(iy*n+ix);
+      for(let k=0;k<3;k++) {
+        pixels.data[offset+k]=material.shadow[k]+material.diffuse[k]*diffuse
+          +material.sheen[k]*sheen+material.glint[k]*glint+rim+bounce+grain;
+      }
+      pixels.data[offset+3]=255*Math.min(1,(1-radius)*n/2);
+    }
+    surface.putImageData(pixels,0,0);
+    return texture;
   }
-  const sprites=Object.fromEntries(Object.entries(palettes).map(([k,v])=>[k,sphereTexture(v)]));
+  const sprites=Object.fromEntries(Object.entries(materials).map(([name,material])=>[name,sphereTexture(material)]));
   function rotate([ox,oy,oz]) {
     const x=ox-2.1, z=oz;
     const a=x*Math.cos(yaw)+z*Math.sin(yaw), b=-x*Math.sin(yaw)+z*Math.cos(yaw);
@@ -185,52 +195,111 @@
       left=Math.min(left,q.x-r);right=Math.max(right,q.x+r);
       top=Math.min(top,q.y-r);bottom=Math.max(bottom,q.y+r);
     }
-    // Fit the union of the four homologs, independent of the slider. Refit
-    // during the fold and orbit so the smaller motif graph earns its own frame.
-    for(let n=1;n<=4;n++) {
-      const centers=motifCenters(n);
-      for(const a of atoms) {
-        if(a.layer>n || (a.cap&&a.layer!==n)) continue;
-        include(between(a.point,centers[a.group],fold),paletteRadius[a.element]*(1-.4*fold));
-      }
-      centers.forEach((p,i)=>include(p,quotientRadii[i]*ease(1.5*fold)));
+    // Keep methyl and ethyl at the same scale. Fit longer chains as they grow.
+    for(const atom of atoms) {
+      if(atom.layer<=2 && (!atom.cap||atom.layer===2)) include(atom.point,paletteRadius[atom.element]);
+      const {position,amount}=state(atom);
+      if(amount>0) include(position,paletteRadius[atom.element]*amount);
     }
-    sceneScale=Math.min(w*.96/(right-left),h*.92/(bottom-top),w*.22);
+    for(const corner of filmCorners) include(corner,.012);
+    sceneScale=Math.min(w*.974/(right-left),h*.96/(bottom-top));
     midX=(left+right)/2;midY=(top+bottom)/2;
   }
   function world(point) {
     const q=project(point);
     return {x:w*.50+(q.x-midX)*sceneScale,y:h*.5+(q.y-midY)*sceneScale,z:q.z,s:sceneScale*q.lens};
   }
-  function bond(a,b,r,opacity=1,startRadius=0,endRadius=0) {
-    if(opacity<.008) return;
-    const vx=b.x-a.x,vy=b.y-a.y,full=Math.hypot(vx,vy);
-    const len=full-startRadius-endRadius;if(len<1) return;
-    const dx=vx/full,dy=vy/full;
-    ctx.save();ctx.globalAlpha=opacity;ctx.translate(a.x+dx*startRadius,a.y+dy*startRadius);ctx.rotate(Math.atan2(dy,dx));
-    const g=ctx.createLinearGradient(0,-r,0,r);
-    const lightFromTop=dx + .42*dy>=0;
-    const stops=[[0,'#293c44'],[.16,'#657c83'],[.34,'#bfcac8'],[.46,'#929f9e'],[.72,'#536971'],[.96,'#263840'],[1,'#202f36']];
-    for(const [p,col] of stops) g.addColorStop(lightFromTop?p:1-p,col);
-    ctx.fillStyle=g;ctx.fillRect(0,-r,len,r*2);
-    const shadow=ctx.createLinearGradient(0,0,len,0);
-    shadow.addColorStop(0,'rgba(7,15,19,.40)');shadow.addColorStop(.38,'rgba(7,15,19,0)');
-    shadow.addColorStop(.65,'rgba(7,15,19,0)');shadow.addColorStop(1,'rgba(7,15,19,.42)');
-    ctx.fillStyle=shadow;ctx.fillRect(0,-r,len,r*2);ctx.restore();
+  function bond(a,b,r,opacity=1,startRadius=0,endRadius=0,context=ctx) {
+    const vx=b.x-a.x, vy=b.y-a.y, full=Math.hypot(vx,vy);
+    if(opacity<.008||full<1) return;
+    const dx=vx/full, dy=vy/full;
+    // Where a cylinder emerges from its sphere moves inwards as the bond
+    // points towards the camera. Trimming by a fixed radius leaves gaps.
+    const depth=(b.z-a.z)*(a.s+b.s)*.5;
+    const projectedFraction=full/Math.hypot(full,depth);
+    const start=startRadius*projectedFraction;
+    const len=full-start-endRadius*projectedFraction;
+    if(len<.5) return;
+    context.save();
+    context.globalAlpha=opacity;
+    context.translate(a.x+dx*start,a.y+dy*start);
+    context.rotate(Math.atan2(dy,dx));
+    if(context===filmContext) {
+      context.fillRect(0,-r,len,2*r);
+      context.restore();
+      return;
+    }
+    const stripe=.5+.25*(.52*dy-.76*dx);
+    const silver=context.createLinearGradient(0,-r,0,r);
+    silver.addColorStop(0,'#3a4045');
+    silver.addColorStop(stripe*.48,'#717a81');
+    silver.addColorStop(stripe*.80,'#b8c0c6');
+    silver.addColorStop(stripe-.048,'#e7ebed');
+    silver.addColorStop(stripe,'#ffffff');
+    silver.addColorStop(stripe+.045,'#f1f2f2');
+    silver.addColorStop(stripe+(1-stripe)*.24,'#a6acb1');
+    silver.addColorStop(stripe+(1-stripe)*.59,'#555d63');
+    silver.addColorStop(1,'#282c30');
+    context.fillStyle=silver;
+    context.fillRect(0,-r,len,2*r);
+    const endShade=context.createLinearGradient(0,0,len,0);
+    const contact=Math.min(.38,1.5*r/len);
+    endShade.addColorStop(0,'rgba(8,12,16,.42)');
+    endShade.addColorStop(contact,'rgba(8,12,16,0)');
+    endShade.addColorStop(1-contact,'rgba(8,12,16,0)');
+    endShade.addColorStop(1,'rgba(8,12,16,.42)');
+    context.fillStyle=endShade;
+    context.fillRect(0,-r,len,2*r);
+    context.restore();
   }
   function ball(p,r,material,opacity=1,focus=0) {
     if(opacity<.008||r<.35) return;
-    ctx.globalAlpha=opacity;ctx.drawImage(sprites[material],p.x-r,p.y-r,2*r,2*r);ctx.globalAlpha=1;
-    if(focus<=0)return;
-    ctx.save();ctx.globalAlpha=opacity*focus;
-    const glow=ctx.createRadialGradient(p.x-r*.23,p.y-r*.30,r*.05,p.x,p.y,r);
-    glow.addColorStop(0,'rgba(210,255,233,.62)');
-    glow.addColorStop(.65,'rgba(109,255,196,.28)');
-    glow.addColorStop(1,'rgba(160,255,217,.10)');
-    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p.x,p.y,r*.99,0,2*Math.PI);ctx.fill();
-    ctx.strokeStyle='rgba(191,255,226,.68)';ctx.lineWidth=Math.max(1,r*.045);
-    ctx.beginPath();ctx.arc(p.x,p.y,r*.94,Math.PI,Math.PI*1.79);ctx.stroke();
+    ctx.save();
+    ctx.globalAlpha=opacity;
+    ctx.drawImage(sprites[material],p.x-r,p.y-r,2*r,2*r);
+    if(focus>0) {
+      ctx.globalAlpha=opacity*focus;
+      ctx.strokeStyle='rgba(154,241,207,.8)';
+      ctx.lineWidth=Math.max(1,r*.05);
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,r*.97,Math.PI*.85,Math.PI*1.79);
+      ctx.stroke();
+    }
     ctx.restore();
+  }
+  function motifFilm(corners,opacity,context=ctx) {
+    if(opacity<.008) return;
+    const [tl,tr,,bl]=corners;
+    const width=Math.hypot(tr.x-tl.x,tr.y-tl.y), height=Math.hypot(bl.x-tl.x,bl.y-tl.y);
+    const reach=Math.max(width,height,1);
+    context.save();
+    context.globalAlpha=opacity;
+    context.beginPath();
+    context.moveTo(tl.x,tl.y);
+    for(const corner of corners.slice(1)) context.lineTo(corner.x,corner.y);
+    context.closePath();
+
+    // The clear center transmits the page background. A soft reflection from
+    // the upper-left softbox and fine edge highlights reveal the plane itself.
+    const reflection=context.createRadialGradient(tl.x,tl.y,0,tl.x,tl.y,reach*.68);
+    reflection.addColorStop(0,'rgba(139,204,198,.38)');
+    reflection.addColorStop(.29,'rgba(95,179,169,.24)');
+    reflection.addColorStop(.65,'rgba(44,141,129,.10)');
+    reflection.addColorStop(1,'rgba(34,118,109,.043)');
+    context.fillStyle=reflection;
+    context.fill();
+    const br=corners[2];
+    const glint=context.createLinearGradient(tl.x,tl.y,br.x,br.y);
+    glint.addColorStop(0,'rgba(224,243,238,.92)');
+    glint.addColorStop(.23,'rgba(147,216,199,.66)');
+    glint.addColorStop(.56,'rgba(103,196,172,.37)');
+    glint.addColorStop(.84,'rgba(170,238,219,.79)');
+    glint.addColorStop(1,'rgba(122,198,178,.52)');
+    context.strokeStyle=glint;
+    context.lineWidth=clamp(reach*.003,.68,1.25);
+    context.lineJoin='round';
+    context.stroke();
+    context.restore();
   }
   function state(atom) {
     if(!atom.layer) return {position:atom.point,amount:1};
@@ -241,46 +310,11 @@
     const anchor=byId['C'+k].point;
     return {position:between(anchor,atom.point,ease(amount)),amount};
   }
-  function motifCenters(chainLength) {
-    const sum=[0,0,0];
-    let mass=0;
-    for(let i=1;i<=4;i++) {
-      const t=clamp(chainLength+1-i,0,1), xyz=byId['C'+i].point;
-      for(let k=0;k<3;k++) sum[k]+=t*xyz[k];
-      mass+=t;
-    }
-    // Ease the true group centroids into an open schematic layout as atoms
-    // coalesce. The slight spacing lets each motif and its attachment read.
-    const alkylCenter=sum.map(v=>v/mass);
-    return [ringCenter,between(esterCenter,[3.1,-.50,0],fold),
-      [alkylCenter[0]+1.2*fold,alkylCenter[1]+.30*fold,alkylCenter[2]]];
-  }
-  function label(p,kind,r,alpha) {
-    ctx.save();ctx.globalAlpha=alpha;ctx.translate(p.x,p.y);
-    ctx.fillStyle='#f1fffa';ctx.strokeStyle='#d3f3ec';ctx.lineWidth=Math.max(1.3,r*.045);
-    ctx.textBaseline='middle';ctx.textAlign='center';
-    ctx.shadowColor='rgba(3,21,34,.82)';ctx.shadowBlur=Math.max(2,r*.09);
-    ctx.shadowOffsetY=Math.max(1,r*.025);
-    ctx.font='600 '+Math.round(r*.40)+'px Arial, sans-serif';
-    if(kind===0) {
-      const radius=.34*r,cy=-.19*r;
-      ctx.beginPath();
-      for(let i=0;i<6;i++) {
-        const a=(i+.5)*Math.PI/3,x=radius*Math.cos(a),y=cy+radius*Math.sin(a);
-        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-      }
-      ctx.closePath();ctx.stroke();ctx.beginPath();ctx.arc(0,cy,r*.175,0,2*Math.PI);ctx.stroke();
-      ctx.font='600 '+Math.round(r*.28)+'px Arial, sans-serif';ctx.fillText('Aryl–OH',0,r*.40);
-    } else {
-      ctx.fillText(kind===1?'Ester':compounds[Math.round(length)-1].alkyl,0,0);
-    }
-    ctx.restore();
-  }
-  function drawAtomBond(a,b,order,alpha) {
+  function drawAtomBond(a,b,order,alpha,context=ctx) {
     const radiusScale=Math.min(a.screen.s,b.screen.s);
     const r=radiusScale*(a.element==='H'||b.element==='H'?.052:.078);
     if(order!==2){
-      bond(a.screen,b.screen,r,alpha,a.radius*.92,b.radius*.92);
+      bond(a.screen,b.screen,r,alpha,a.radius*.92,b.radius*.92,context);
       return;
     }
     const dx=b.screen.x-a.screen.x,dy=b.screen.y-a.screen.y;
@@ -289,69 +323,76 @@
     for(const sign of [-1,1]) {
       const factor=sign*radiusScale*.075/distance;
       const offset=q=>({...q,x:q.x-dy*factor,y:q.y+dx*factor});
-      bond(offset(a.screen),offset(b.screen),r*.64,alpha,a.radius*.90,b.radius*.90);
+      bond(offset(a.screen),offset(b.screen),r*.64,alpha,a.radius*.90,b.radius*.90,context);
     }
   }
   // Inner alternating strokes identify the aromatic ring without obscuring
   // the projected atoms or implying six double bonds.
-  function aromaticStrokes(visible,center,alpha) {
+  function aromaticStrokes(visible,center,alpha,context=ctx) {
     if(alpha<=0) return;
     for(const [i,j] of [[1,2],[3,4],[5,6]]) {
       const a=visible['R'+i].screen,b=visible['R'+j].screen;
       const inner=q=>({...q,x:mix(q.x,center.x,.18),y:mix(q.y,center.y,.18)});
-      bond(inner(a),inner(b),a.s*.032,alpha*.83,a.s*.30,b.s*.30);
+      bond(inner(a),inner(b),a.s*.040,alpha,a.s*.25,b.s*.25,context);
     }
   }
   function draw() {
     if(!w||!h) return;
-    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);composeView();
-    const atomAlpha=1-ease((fold-.40)/.42),motifAlpha=ease((fold-.42)/.45);
-    const centers=motifCenters(length),projectedCenters=centers.map(world);
-    const motifSize=ease(1.5*fold);
-    const parts=[],visible={};
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.clearRect(0,0,w,h);
+    composeView();
+    const corners=filmCorners.map(world);
+    const frontFacing=(corners[1].x-corners[0].x)*(corners[3].y-corners[0].y)
+                     -(corners[1].y-corners[0].y)*(corners[3].x-corners[0].x)>0;
+    const inFrontOfFilm=z=>frontFacing ? z>filmZ : z<filmZ;
+    const showFilm=filmContext && filmOpacity>.001;
+    if(showFilm) {
+      filmContext.setTransform(ratio,0,0,ratio,0,0);
+      filmContext.clearRect(0,0,w,h);
+      motifFilm(corners,filmOpacity,filmContext);
+      filmContext.save();
+      // Clear foreground silhouettes from the reflection so the molecular
+      // model can keep its ordinary depth order across the tilted sheet.
+      filmContext.globalCompositeOperation='destination-out';
+    }
+    const visible={}, parts=[];
     for(const atom of atoms) {
       const {position,amount}=state(atom);
       if(amount<=.001) continue;
-      const q=world(between(position,centers[atom.group],fold));
-      const radius=paletteRadius[atom.element]*q.s*(1-.4*fold)*(.45+.55*amount);
-      visible[atom.id]={element:atom.element,screen:q,amount,radius};
-      if(atomAlpha<=.001) continue;
-      const terminal=atom.layer===Math.round(length);
-      let material='carbon';
-      if(atom.element==='H')material='hydrogen';
-      else if(atom.element==='O')material='oxygen';
-      else if(atom.group===2)material=terminal?'tip':'alkyl';
-      const focus=atom.element==='C'&&atom.group===2&&atom.layer===selected+1?tailFocus:0;
-      parts.push({depth:q.z,paint:()=>ball(q,radius,material,atomAlpha*amount,focus)});
-    }
-    if(atomAlpha>.001) {
-      for(const [aId,bId,order] of bonds) {
-        const a=visible[aId],b=visible[bId];if(!a||!b)continue;
-        parts.push({depth:(a.screen.z+b.screen.z)/2-.014,
-          paint:()=>drawAtomBond(a,b,order,atomAlpha*Math.min(a.amount,b.amount))});
+      const q=world(position);
+      const radius=paletteRadius[atom.element]*q.s*(.45+.55*amount);
+      visible[atom.id]={element:atom.element,screen:q,amount,radius,z:position[2]};
+      const material=atom.element==='C'?'carbon':atom.element==='O'?'oxygen':'hydrogen';
+      const focus=atom.element==='C' && atom.layer===selected+1 ? tailFocus : 0;
+      parts.push({depth:q.z,paint:()=>ball(q,radius,material,amount,focus)});
+      if(showFilm && inFrontOfFilm(position[2])) {
+        filmContext.globalAlpha=amount;
+        filmContext.beginPath();
+        filmContext.arc(q.x,q.y,radius,0,2*Math.PI);
+        filmContext.fill();
       }
-      parts.push({depth:projectedCenters[0].z-.1,
-        paint:()=>aromaticStrokes(visible,projectedCenters[0],atomAlpha*(1-fold))});
     }
-    if(motifAlpha>.001) {
-      for(let i=0;i<2;i++) {
-        const a=projectedCenters[i],b=projectedCenters[i+1];
-        parts.push({depth:(a.z+b.z)/2-.08,paint:()=>bond(a,b,Math.min(a.s,b.s)*.076,
-          motifAlpha,quotientRadii[i]*a.s*.94*motifSize,quotientRadii[i+1]*b.s*.94*motifSize)});
-      }
-      projectedCenters.forEach((q,i)=>{
-        const r=quotientRadii[i]*q.s*motifSize,mat=['ring','linker','tip'][i];
-        parts.push({depth:q.z+.15,paint:()=>{
-          ball(q,r,mat,motifAlpha,i===2?tailFocus:0);label(q,i,r,motifAlpha);
-        }});
-      });
+    for(const [aId,bId,order] of bonds) {
+      const a=visible[aId],b=visible[bId];
+      if(!a||!b) continue;
+      const alpha=Math.min(a.amount,b.amount);
+      parts.push({depth:(a.screen.z+b.screen.z)/2-.014,paint:()=>drawAtomBond(a,b,order,alpha)});
+      if(showFilm && inFrontOfFilm((a.z+b.z)/2)) drawAtomBond(a,b,order,alpha,filmContext);
     }
+    const center=world([0,0,0]);
+    parts.push({depth:center.z-.1,paint:()=>aromaticStrokes(visible,center,1)});
     parts.sort((a,b)=>a.depth-b.depth).forEach(part=>part.paint());
+    if(showFilm) {
+      if(inFrontOfFilm(0)) aromaticStrokes(visible,center,1,filmContext);
+      filmContext.restore();
+      ctx.drawImage(filmCanvas,0,0,w,h);
+    }
   }
   function resize() {
     const box=canvas.getBoundingClientRect();
     w=box.width;h=box.height;ratio=Math.min(window.devicePixelRatio||1,2.5);
-    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);draw();
+    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+    filmCanvas.width=canvas.width;filmCanvas.height=canvas.height;draw();
   }
   function advance(transition,now) {
     const t=clamp((now-transition.start)/transition.duration,0,1);
@@ -363,9 +404,9 @@
       length=advance(transitions.length,now);
       if(now>=transitions.length.start+transitions.length.duration) transitions.length=null;
     }
-    if(transitions.fold) {
-      fold=advance(transitions.fold,now);
-      if(now>=transitions.fold.start+transitions.fold.duration) transitions.fold=null;
+    if(transitions.film) {
+      filmOpacity=advance(transitions.film,now);
+      if(now>=transitions.film.start+transitions.film.duration) transitions.film=null;
     }
     if(tailFocusStart!==null) {
       const t=clamp((now-tailFocusStart)/500,0,1);
@@ -376,13 +417,13 @@
     scheduleFrame();
   }
   function scheduleFrame() {
-    if(!frame&&(transitions.length||transitions.fold||tailFocusStart!==null))
+    if(!frame&&(transitions.length||transitions.film||tailFocusStart!==null))
       frame=requestAnimationFrame(animate);
   }
   function transition(channel,from,to,duration) {
     if(reducedMotion.matches||Math.abs(to-from)<.001) {
       transitions[channel]=null;
-      if(channel==='fold')fold=to;else length=to;
+      if(channel==='film')filmOpacity=to;else length=to;
       draw();
     } else {
       transitions[channel]={from,to,start:performance.now(),duration};
@@ -392,8 +433,8 @@
   function describe() {
     const compound=compounds[selected];
     const details=representation
-      ? 'Illustrative motif grouping: a hydroxyphenyl ring, an ester, and a '+compound.alkyl.toLowerCase()+' group.'
-      : 'Ball-and-stick structure. The alkyl tail is highlighted in mint.';
+      ? 'A translucent sheet marks the aromatic ring in the ball-and-stick structure.'
+      : 'Ball-and-stick structure. Carbon is graphite, oxygen is mint, and hydrogen is silver.';
     canvas.setAttribute('aria-label',compound.name+'. '+details+' Drag or use arrow keys to rotate.');
   }
   function updateCompoundInfo() {
@@ -401,6 +442,8 @@
     if(nameOutput)nameOutput.textContent=compound.name;
     if(scoreOutput)scoreOutput.textContent=compound.logP;
     slider.setAttribute('aria-valuetext',compound.name+', experimental log P '+compound.logP);
+    slider.style.setProperty('--progress',(selected*100/(compounds.length-1))+'%');
+    stops.forEach((stop,index)=>stop.setAttribute('aria-current',String(index===selected)));
     describe();
   }
   function selectCompound() {
@@ -417,10 +460,10 @@
     representation=mode==='motifs'?1:0;
     buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
     announcement.textContent=representation
-      ? 'Illustrative motifs: hydroxyphenyl, ester, and '+compounds[selected].alkyl.toLowerCase()+'.'
-      : 'Individual atoms and bonds. The alkyl tail is highlighted in mint.';
+      ? 'A translucent sheet highlights the aromatic ring.'
+      : 'Individual atoms and bonds.';
     describe();
-    transition('fold',fold,representation,Math.max(180,700*Math.abs(representation-fold)));
+    transition('film',filmOpacity,representation,280);
   }
   buttons.forEach(b=>b.addEventListener('click',()=>selectMode(b.dataset.mode)));
   slider.addEventListener('input',selectCompound);
@@ -449,8 +492,8 @@
   else window.addEventListener('resize',resize);
   reducedMotion.addEventListener?.('change',event=>{
     if(!event.matches)return;
-    transitions.length=transitions.fold=null;
-    tailFocusStart=null;tailFocus=0;length=selected+1;fold=representation;
+    transitions.length=transitions.film=null;
+    tailFocusStart=null;tailFocus=0;length=selected+1;filmOpacity=representation;
     if(frame)cancelAnimationFrame(frame);
     frame=0;draw();
   });
