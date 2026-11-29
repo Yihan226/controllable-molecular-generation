@@ -72,10 +72,10 @@ a:focus-visible, button:focus-visible {
 .site-nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .site-nav a:hover, .name:hover { color: var(--mint); }
 .hero {
-  display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.18fr);
-  align-items: center; gap: clamp(.75rem, 2.3vw, 2.8rem);
+  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: center; gap: clamp(.7rem, 1.3vw, 1.4rem);
   min-height: clamp(34rem, 70svh, 50rem);
-  padding-block: clamp(2.7rem, 5.3svh, 5.2rem);
+  padding-block: clamp(1.65rem, 3.6svh, 3.2rem);
 }
 .hero-copy { min-width: 0; }
 h1 {
@@ -113,9 +113,9 @@ h1 span { display: block; }
 .research-links a:is(:hover, :focus-visible) .link-arrow { transform: translateX(.27rem); }
 .molecular-exhibit { align-self: center; min-width: 0; width: 100%; }
 #molecule-viewer { min-width: 0; width: 100%; }
-.molecular-exhibit #molecule-viewer .mol-stage { aspect-ratio: 1.98; }
+.molecular-exhibit #molecule-viewer .mol-stage { aspect-ratio: 1.8; }
 .property-panel {
-  width: min(84%, 34rem); margin: 1rem auto 0; padding-top: .7rem;
+  width: min(84%, 34rem); margin: .8rem auto 0; padding-top: .7rem;
   border-top: 1px solid var(--rule);
   --thumb-size: 1rem;
 }
@@ -198,9 +198,11 @@ h1 span { display: block; }
   color: #c6d6d8; font-size: clamp(.88rem, 1.15vw, 1.25rem); white-space: nowrap;
 }
 .film-description {
-  grid-column: 1 / -1; max-width: 35ch; color: #c2d0d4;
-  font-size: clamp(.82rem, 1.02vw, 1rem); line-height: 1.42; text-wrap: pretty;
+  grid-column: 1 / -1; display: grid; gap: .12rem;
+  font-size: clamp(.875rem, 1.02vw, 1rem); line-height: 1.4; letter-spacing: -.012em;
+  color: var(--muted);
 }
+.film-description > span:last-child { color: #aec3c9; }
 .play {
   width: 0; height: 0;
   border-block: .36em solid transparent; border-left: .64em solid var(--mint);
@@ -209,11 +211,18 @@ h1 span { display: block; }
 .film:is(:hover, :focus-visible) .poster { border-color: var(--mint); }
 
 @media (max-width: 62rem) and (min-width: 48.01rem) {
-  .hero { min-height: 31rem; grid-template-columns: minmax(0,1fr) minmax(0,1.13fr); }
+  .hero { min-height: 31rem; grid-template-columns: minmax(0,.83fr) minmax(0,1.17fr); }
   h1 { font-size: 6.8vw; }
   .property-panel { width: 92%; }
   .film-info strong { font-size: 1.48rem; }
-  .poster { width: 27%; }
+  .poster { width: 22%; }
+}
+@media (max-width: 52rem) {
+  .films { grid-template-columns: minmax(0,1fr); padding-block: 0; }
+  .film { min-height: 5.4rem; padding-block: 1rem; gap: clamp(.8rem, 2.3vw, 1.4rem); }
+  .film:first-of-type, .film + .film { padding-inline: 0; }
+  .film + .film { border-left: 0; border-top: 1px solid #263c45; }
+  .poster { width: 23%; max-width: 10rem; }
 }
 @media (max-width: 48rem) {
   .masthead { min-height: 4.4rem; }
@@ -228,30 +237,27 @@ h1 span { display: block; }
   .research-links { margin-top: .85rem; display: flex; gap: .45rem 1.6rem; flex-wrap: wrap; }
   .research-links a { gap: .5rem; font-size: clamp(.98rem, 2.9vw, 1.18rem); }
   .link-arrow { width: 1.15rem; }
-  .molecular-exhibit { max-width: 35rem; justify-self: center; }
-  .molecular-exhibit #molecule-viewer .mol-stage { aspect-ratio: 1.74; }
+  .molecular-exhibit { max-width: 42rem; justify-self: center; }
+  .molecular-exhibit #molecule-viewer .mol-stage { aspect-ratio: 1.58; }
   .property-panel { width: 92%; }
   .film-info { gap: .35rem .5rem; }
   .film-info strong { font-size: clamp(1.12rem, 3.9vw, 1.6rem); }
-  .poster { width: 25%; }
 }
 @media (max-width: 35rem) {
-  .films { grid-template-columns: 1fr; padding-block: 0; }
-  .film { min-height: 5.4rem; gap: 1rem; padding-block: .85rem; }
-  .film:first-of-type, .film + .film { padding-inline: 0; }
-  .film + .film { border-left: 0; border-top: 1px solid #263c45; }
-  .poster { width: 26%; max-width: 6.9rem; }
+  .film { gap: .72rem; padding-block: .9rem; }
+  .poster { width: 20%; max-width: 6.4rem; }
   .film-info { gap: .25rem .65rem; }
   .film-info strong { font-size: 1.23rem; }
-  .film-description { font-size: .82rem; }
   #property-slider { height: 2.5rem; }
 }
-@media (min-width: 35.01rem) and (max-width: 42rem) {
-  .films { grid-template-columns: 1fr; padding-block: 0; }
-  .film { padding: 1rem 0; gap: 1.2rem; }
-  .film:first-of-type, .film + .film { padding-inline: 0; }
-  .film + .film { border-left: 0; border-top: 1px solid #263c45; }
-  .poster { width: 22%; }
+@media (max-width: 22.5rem) {
+  .film {
+    display: grid; grid-template-columns: 3.9rem minmax(0,1fr) auto;
+    gap: .55rem .8rem;
+  }
+  .film-info { display: contents; }
+  .poster { width: 100%; }
+  .film-description { grid-row: 2; }
 }
 @media (max-width: 22rem) {
   :root { --gutter: 1rem; }

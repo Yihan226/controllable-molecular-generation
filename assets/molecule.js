@@ -90,8 +90,8 @@
   const between = (a,b,f) => a.map((v,k)=>mix(v,b[k],f));
   const smooth = t => t*t*(3-2*t);
   const ease = t => smooth(clamp(t,0,1));
-  const paletteRadius = {C:.49,H:.238,O:.464};
-  const quotientRadii = [.97,.77,.80];
+  const paletteRadius = {C:.52,H:.25,O:.52};
+  const quotientRadii = [1.16,.95,.99];
   const ringCenter = [0,0,0];
   const esterCenter = byId.EC.point.map((v,k)=>(v+byId.EO.point[k]+byId.EX.point[k])/3);
 
@@ -123,7 +123,7 @@
   const nameOutput = document.getElementById('compound-name');
   const scoreOutput = document.getElementById('logp-value');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let yaw=.13,pitch=-.47,roll=.11,w=0,h=0,ratio=1,sceneScale=1,midX=0,midY=0;
+  let yaw=.43,pitch=-.53,roll=-.10,w=0,h=0,ratio=1,sceneScale=1,midX=0,midY=0;
   let selected = clamp(Number.parseInt(slider.value,10)||0,0,3), representation=0;
   // Fractional side-chain length is used only to animate between physical examples.
   let length=selected+1, fold=0, frame=0;
@@ -132,13 +132,13 @@
   // Pre-light the sphere textures once. The large softbox and narrow reflection
   // from its opposite side give the graphite, porcelain and mint their form.
   const palettes = {
-    carbon: {body:[.102,.138,.153],light:[.75,.82,.84],gloss:.70},
-    hydrogen: {body:[.325,.409,.427],light:[.86,.93,.92],gloss:.78},
-    oxygen: {body:[.42,.24,.22],light:[.94,.81,.79],gloss:.76},
-    alkyl: {body:[.095,.424,.350],light:[.76,.98,.90],gloss:.80},
-    tip: {body:[.16,.62,.49],light:[.85,1,.94],gloss:.84},
-    ring: {body:[.11,.44,.37],light:[.67,.98,.88],gloss:.72},
-    linker: {body:[.24,.37,.46],light:[.70,.91,.96],gloss:.73}
+    carbon: {body:[.18,.245,.295],light:[.72,.84,.95],gloss:.63},
+    hydrogen: {body:[.49,.525,.53],light:[.96,.97,.93],gloss:.60},
+    oxygen: {body:[.66,.27,.21],light:[1,.74,.62],gloss:.66},
+    alkyl: {body:[.10,.47,.365],light:[.70,.97,.85],gloss:.68},
+    tip: {body:[.17,.64,.475],light:[.82,1,.89],gloss:.69},
+    ring: {body:[.18,.38,.50],light:[.69,.88,.98],gloss:.66},
+    linker: {body:[.61,.29,.20],light:[1,.77,.64],gloss:.63}
   };
   const lights = [[-.46,-.67,.58],[.75,-.24,-.47]];
   const dot = (x,y,z,light) => Math.max(0,x*light[0]+y*light[1]+z*light[2]);
@@ -176,20 +176,27 @@
   }
   function composeView() {
     let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
-    // Using the largest member as the frame holds the unchanged scaffold
-    // absolutely still when the property slider extends or retracts the tail.
-    for(const a of atoms) {
-      if(a.cap&&a.layer!==4) continue;
-      const q=project(a.point),r=paletteRadius[a.element]*q.lens;
+    function include(point,radius) {
+      const q=project(point),r=radius*q.lens;
       left=Math.min(left,q.x-r);right=Math.max(right,q.x+r);
       top=Math.min(top,q.y-r);bottom=Math.max(bottom,q.y+r);
     }
-    sceneScale=Math.min(w*.94/(right-left),h*.93/(bottom-top));
+    // Fit the union of the four homologs, independent of the slider. Refit
+    // during the fold and orbit so the smaller motif graph earns its own frame.
+    for(let n=1;n<=4;n++) {
+      const centers=motifCenters(n);
+      for(const a of atoms) {
+        if(a.layer>n || (a.cap&&a.layer!==n)) continue;
+        include(between(a.point,centers[a.group],fold),paletteRadius[a.element]*(1-.4*fold));
+      }
+      centers.forEach((p,i)=>include(p,quotientRadii[i]*ease(1.5*fold)));
+    }
+    sceneScale=Math.min(w*.96/(right-left),h*.92/(bottom-top),w*.22);
     midX=(left+right)/2;midY=(top+bottom)/2;
   }
   function world(point) {
     const q=project(point);
-    return {x:w*.50+(q.x-midX)*sceneScale,y:h*.51+(q.y-midY)*sceneScale,z:q.z,s:sceneScale*q.lens};
+    return {x:w*.50+(q.x-midX)*sceneScale,y:h*.5+(q.y-midY)*sceneScale,z:q.z,s:sceneScale*q.lens};
   }
   function bond(a,b,r,opacity=1,startRadius=0,endRadius=0) {
     if(opacity<.008) return;
@@ -220,15 +227,19 @@
     const anchor=byId['C'+k].point;
     return {position:between(anchor,atom.point,ease(amount)),amount};
   }
-  function motifCenters() {
+  function motifCenters(chainLength) {
     const sum=[0,0,0];
     let mass=0;
     for(let i=1;i<=4;i++) {
-      const t=clamp(length+1-i,0,1), xyz=byId['C'+i].point;
+      const t=clamp(chainLength+1-i,0,1), xyz=byId['C'+i].point;
       for(let k=0;k<3;k++) sum[k]+=t*xyz[k];
       mass+=t;
     }
-    return [ringCenter,esterCenter,sum.map(v=>v/mass)];
+    // Ease the true group centroids into an open schematic layout as atoms
+    // coalesce. The slight spacing lets each motif and its attachment read.
+    const alkylCenter=sum.map(v=>v/mass);
+    return [ringCenter,between(esterCenter,[3.1,-.50,0],fold),
+      [alkylCenter[0]+1.2*fold,alkylCenter[1]+.30*fold,alkylCenter[2]]];
   }
   function label(p,kind,r,alpha) {
     ctx.save();ctx.globalAlpha=alpha;ctx.translate(p.x,p.y);
@@ -279,7 +290,8 @@
     if(!w||!h) return;
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);composeView();
     const atomAlpha=1-ease((fold-.40)/.42),motifAlpha=ease((fold-.42)/.45);
-    const centers=motifCenters(),projectedCenters=centers.map(world);
+    const centers=motifCenters(length),projectedCenters=centers.map(world);
+    const motifSize=ease(1.5*fold);
     const parts=[],visible={};
     for(const atom of atoms) {
       const {position,amount}=state(atom);
@@ -308,10 +320,10 @@
       for(let i=0;i<2;i++) {
         const a=projectedCenters[i],b=projectedCenters[i+1];
         parts.push({depth:(a.z+b.z)/2-.08,paint:()=>bond(a,b,Math.min(a.s,b.s)*.076,
-          motifAlpha,quotientRadii[i]*a.s*.94,quotientRadii[i+1]*b.s*.94)});
+          motifAlpha,quotientRadii[i]*a.s*.94*motifSize,quotientRadii[i+1]*b.s*.94*motifSize)});
       }
       projectedCenters.forEach((q,i)=>{
-        const r=quotientRadii[i]*q.s,mat=['ring','linker','tip'][i];
+        const r=quotientRadii[i]*q.s*motifSize,mat=['ring','linker','tip'][i];
         parts.push({depth:q.z+.15,paint:()=>{ball(q,r,mat,motifAlpha);label(q,i,r,motifAlpha);}});
       });
     }
