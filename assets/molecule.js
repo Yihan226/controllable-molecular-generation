@@ -1,66 +1,142 @@
-/* Phenethylamine, c1ccccc1CCN. Coordinates in Å from RDKit ETKDGv3
-   (seed 46), lowest of ten MMFF94-optimized conformers, with explicit H. */
+/* Neutral p-hydroxybenzoate esters. Explicit 3D coordinates (Å) share a
+   reference trans n-butyl skeleton from RDKit ETKDGv3 and MMFF94. A shorter
+   member replaces the remaining chain with an optimized terminal hydrogen.
+   Experimental octanol/water log P: Health Canada, Parabens Group, table 3-1. */
 (() => {
+  'use strict';
   const host = document.getElementById('molecule-viewer');
-  if (!host) return;
-  const coordinates = [
-    [ .6859, 1.2135, .0015],[-.7098, 1.2009, .0001],[-1.3974,-.0114,-.0010],
-    [-.6903,-1.2123, .0002],[ .7053,-1.2020, .0015],[1.4063, .0114,-.0023],
-    [2.9156, .0215, .0204],[3.4590,-.0213,1.4524],[4.9215, .0000,1.4645],
-    [1.2080,2.1675, .0042],[-1.2610,2.1375,-.0001],[-2.4840,-.0204,-.0027],
-    [-1.2256,-2.1582, .0003],[1.2444,-2.1470, .0048],[3.2927,-.8337,-.5556],
-    [3.2800, .9179,-.4983],[3.1161,-.9304,1.9595],[3.0837, .8322,2.0289],
-    [5.2467,-.0022,2.4308],[5.2535, .8729,1.0559]
+  const slider = document.getElementById('property-slider');
+  if (!host || !slider) return;
+  const compounds = [
+    {name:'Methylparaben', alkyl:'Methyl', logP:'1.96'},
+    {name:'Ethylparaben', alkyl:'Ethyl', logP:'2.47'},
+    {name:'Propylparaben', alkyl:'Propyl', logP:'3.04'},
+    {name:'Butylparaben', alkyl:'Butyl', logP:'3.57'}
   ];
-  const parentAtom = [0,1,2,3,4,6,6,7,7,8,8];
-  const bonds = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[5,6],[6,7],[7,8],
-    ...parentAtom.map((atom, i) => [atom, i+9])];
-  const group = index => index < 6 ? 0 : index < 8 ? 1 : 2;
-  const atomGroup = coordinates.map((_, i) => group(i < 9 ? i : parentAtom[i-9]));
-  const motifCenters = [[0,0,0],[2.72,0,.66],[4.93,0,1.46]];
-  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const geometry = [
+    ["OH","O",0,-2.7501,0.0478,-0.0],
+    ["R1","C",0,-1.3881,0.0004,-0.0],
+    ["R2","C",0,-0.6997,1.2085,0.0],
+    ["R3","C",0,0.6975,1.2121,0.0],
+    ["R4","C",0,1.4028,0.0004,-0.0],
+    ["R5","C",0,0.6925,-1.21,0.0],
+    ["R6","C",0,-0.705,-1.2114,0.0],
+    ["EC","C",1,2.8901,-0.0589,-0.0],
+    ["EO","O",1,3.5228,-1.1032,-0.0],
+    ["EX","O",1,3.4194,1.1896,-0.0],
+    ["C1","C",2,4.853,1.2213,-0.0],
+    ["H_OH_1","H",0,-3.0951,-0.8603,-0.0],
+    ["H_R2_1","H",0,-1.249,2.1462,-0.0],
+    ["H_R3_1","H",0,1.2194,2.1656,-0.0],
+    ["H_R5_1","H",0,1.2281,-2.1579,0.0],
+    ["H_R6_1","H",0,-1.235,-2.1588,0.0],
+    ["H_C1_1","H",2,5.23,0.7143,0.896],
+    ["H_C1_2","H",2,5.23,0.7143,-0.896],
+    ["H_C1_3","H",2,5.167,2.2686,-0.0],
+    ["C2","C",2,5.2916,2.6816,-0.0],
+    ["H_C2_1","H",2,4.866,3.1881,-0.8754],
+    ["H_C2_2","H",2,4.866,3.1881,0.8754],
+    ["H_C2_3","H",2,6.3823,2.7593,-0.0],
+    ["C3","C",2,6.8118,2.8136,-0.0],
+    ["H_C3_1","H",2,7.229,2.3146,0.8824],
+    ["H_C3_2","H",2,7.229,2.3146,-0.8824],
+    ["H_C3_3","H",2,7.099,3.8695,-0.0],
+    ["C4","C",2,7.2444,4.271,-0.0],
+    ["H_C4_1","H",2,6.87,4.7914,0.8873],
+    ["H_C4_2","H",2,8.3366,4.3423,-0.0],
+    ["H_C4_3","H",2,6.87,4.7914,-0.8874]
+  ];
+  const bonds = [
+    ["OH","R1",1.0],
+    ["R1","R2",1.5],
+    ["R2","R3",1.5],
+    ["R3","R4",1.5],
+    ["R4","R5",1.5],
+    ["R5","R6",1.5],
+    ["R4","EC",1.0],
+    ["EC","EO",2.0],
+    ["EC","EX",1.0],
+    ["EX","C1",1.0],
+    ["R6","R1",1.5],
+    ["OH","H_OH_1",1.0],
+    ["R2","H_R2_1",1.0],
+    ["R3","H_R3_1",1.0],
+    ["R5","H_R5_1",1.0],
+    ["R6","H_R6_1",1.0],
+    ["C1","H_C1_1",1.0],
+    ["C1","H_C1_2",1.0],
+    ["C1","H_C1_3",1.0],
+    ["C1","C2",1.0],
+    ["C2","H_C2_1",1.0],
+    ["C2","H_C2_2",1.0],
+    ["C2","H_C2_3",1.0],
+    ["C2","C3",1.0],
+    ["C3","H_C3_1",1.0],
+    ["C3","H_C3_2",1.0],
+    ["C3","H_C3_3",1.0],
+    ["C3","C4",1.0],
+    ["C4","H_C4_1",1.0],
+    ["C4","H_C4_2",1.0],
+    ["C4","H_C4_3",1.0]
+  ];
+  const atoms = geometry.map(([id, element, group, x, y, z]) => {
+    const match = /^(?:H_)?C([1-4])(?:_(\d))?$/.exec(id);
+    return {id, element, group, point:[x,y,z], layer:match?Number(match[1]):0,
+      cap:!!match && match[2]==='3'};
+  });
+  const byId = Object.fromEntries(atoms.map(atom=>[atom.id,atom]));
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   const mix = (a, b, f) => a + (b-a)*f;
+  const between = (a,b,f) => a.map((v,k)=>mix(v,b[k],f));
+  const smooth = t => t*t*(3-2*t);
+  const ease = t => smooth(clamp(t,0,1));
+  const paletteRadius = {C:.49,H:.238,O:.464};
+  const quotientRadii = [.97,.77,.80];
+  const ringCenter = [0,0,0];
+  const esterCenter = byId.EC.point.map((v,k)=>(v+byId.EO.point[k]+byId.EX.point[k])/3);
 
   const style = document.createElement('style');
   style.textContent = `
     #molecule-viewer {width:100%; min-width:0; position:relative; isolation:isolate;}
-    #molecule-viewer .mol-stage {width:100%; aspect-ratio:1.53; display:block; outline-offset:-5px; border-radius:6px; touch-action:pan-y; cursor:grab;}
+    #molecule-viewer .mol-stage {width:100%; aspect-ratio:1.75; display:block; outline-offset:-5px; border-radius:6px; touch-action:pan-y; cursor:grab;}
     #molecule-viewer .mol-stage.is-dragging {cursor:grabbing;}
-    #molecule-viewer .mol-control {display:flex; align-items:center; justify-content:center; gap:1.15rem; margin:.12rem 0 0; white-space:nowrap;}
-    #molecule-viewer .mol-name {color:#afc2c7; font:500 .77rem/1.3 "Inter","Helvetica Neue",Arial,sans-serif; letter-spacing:.015em;}
+    #molecule-viewer .mol-control {display:flex; align-items:center; justify-content:center; margin:.1rem 0 0;}
     #molecule-viewer .mol-switch {display:inline-flex; border:1px solid #637b81; border-radius:2rem; padding:3px; background:#0b1c22;}
-    #molecule-viewer .mol-switch button {background:none; color:#d1e1e4; border:0; border-radius:2rem; padding:.51rem 1.22rem; font:600 .85rem/1.06 "Inter","Helvetica Neue",Arial,sans-serif; cursor:pointer; transition:background-color .18s,color .18s;}
+    #molecule-viewer .mol-switch button {background:none; color:#d1e1e4; border:0; border-radius:2rem; padding:.5rem 1.18rem; font:600 .85rem/1.1 "Inter","Helvetica Neue",Arial,sans-serif; cursor:pointer; transition:background-color .18s,color .18s;}
     #molecule-viewer .mol-switch button[aria-pressed="true"] {background:#9bf2d4; color:#092c23;}
     #molecule-viewer .mol-switch button:focus-visible,#molecule-viewer canvas:focus-visible {outline:2px solid #e4fff5; outline-offset:3px;}
-    #molecule-viewer .mol-switch button:focus-visible {outline-offset:1px;}
     #molecule-viewer .mol-sr {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
-    @media(max-width:620px) {#molecule-viewer .mol-stage {aspect-ratio:1.7;} #molecule-viewer .mol-switch button {min-height:38px;}}
+    @media(max-width:620px) {#molecule-viewer .mol-stage {aspect-ratio:1.85;} #molecule-viewer .mol-switch button {min-height:38px;}}
     @media(prefers-reduced-motion:reduce) {#molecule-viewer .mol-switch button {transition:none;}}
   `;
   document.head.append(style);
-  host.innerHTML = `<canvas class="mol-stage" tabindex="0" role="img" aria-label="Ball-and-stick model of phenethylamine. Drag or use arrow keys to rotate."></canvas>
-    <div class="mol-control"><span class="mol-name">Phenethylamine</span>
-      <div class="mol-switch" role="group" aria-label="Molecular representation">
-        <button type="button" aria-pressed="true" data-mode="atoms">Atoms</button>
-        <button type="button" aria-pressed="false" data-mode="motifs">Motifs</button>
-      </div></div>
-    <span aria-live="polite" class="mol-sr"></span>`;
+  host.insertAdjacentHTML('afterbegin', `<canvas class="mol-stage" tabindex="0" role="img"></canvas>
+    <div class="mol-control"><div class="mol-switch" role="group" aria-label="Molecular representation">
+      <button type="button" aria-pressed="true" data-mode="atoms">Atoms</button>
+      <button type="button" aria-pressed="false" data-mode="motifs">Motifs</button>
+    </div></div><span aria-live="polite" class="mol-sr"></span>`);
   const canvas = host.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const buttons = Array.from(host.querySelectorAll('button'));
+  const buttons = Array.from(host.querySelectorAll('button[data-mode]'));
   const announcement = host.querySelector('.mol-sr');
+  const nameOutput = document.getElementById('compound-name');
+  const scoreOutput = document.getElementById('logp-value');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let yaw = .29, pitch = -.56, roll = .36, progress = 0, target = 0, frame = 0;
-  let w = 0, h = 0, ratio = 1;
-  let sceneScale=1, midX=0, midY=0;
+  let yaw=.13,pitch=-.47,roll=.11,w=0,h=0,ratio=1,sceneScale=1,midX=0,midY=0;
+  let selected = clamp(Number.parseInt(slider.value,10)||0,0,3), representation=0;
+  // Fractional side-chain length is used only to animate between physical examples.
+  let length=selected+1, fold=0, frame=0;
+  const transitions = {length:null, fold:null};
 
   // Pre-light the sphere textures once. The large softbox and narrow reflection
   // from its opposite side give the graphite, porcelain and mint their form.
   const palettes = {
     carbon: {body:[.102,.138,.153],light:[.75,.82,.84],gloss:.70},
     hydrogen: {body:[.325,.409,.427],light:[.86,.93,.92],gloss:.78},
-    nitrogen: {body:[.17,.68,.53],light:[.84,1,.94],gloss:.84},
+    oxygen: {body:[.42,.24,.22],light:[.94,.81,.79],gloss:.76},
+    alkyl: {body:[.095,.424,.350],light:[.76,.98,.90],gloss:.80},
+    tip: {body:[.16,.62,.49],light:[.85,1,.94],gloss:.84},
     ring: {body:[.11,.44,.37],light:[.67,.98,.88],gloss:.72},
     linker: {body:[.24,.37,.46],light:[.70,.91,.96],gloss:.73}
   };
@@ -89,23 +165,26 @@
   }
   const sprites=Object.fromEntries(Object.entries(palettes).map(([k,v])=>[k,sphereTexture(v)]));
   function rotate([ox,oy,oz]) {
-    const x=ox-1.38, z=oz-.16;
+    const x=ox-2.1, z=oz;
     const a=x*Math.cos(yaw)+z*Math.sin(yaw), b=-x*Math.sin(yaw)+z*Math.cos(yaw);
     const c=oy*Math.cos(pitch)-b*Math.sin(pitch), d=oy*Math.sin(pitch)+b*Math.cos(pitch);
     return [a*Math.cos(roll)-c*Math.sin(roll),a*Math.sin(roll)+c*Math.cos(roll),d];
   }
   function project(point) {
-    const [x,y,z]=rotate(point), lens=1/(1-.030*z);
+    const [x,y,z]=rotate(point), lens=1/(1-.024*z);
     return {x:x*lens,y:-y*lens,z,lens};
   }
   function composeView() {
     let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
-    coordinates.forEach((point,i)=>{
-      const q=project(point),rad=(i<9?.48:.25)*q.lens;
-      left=Math.min(left,q.x-rad);right=Math.max(right,q.x+rad);
-      top=Math.min(top,q.y-rad);bottom=Math.max(bottom,q.y+rad);
-    });
-    sceneScale=Math.min(w*.94/(right-left),h*.91/(bottom-top));
+    // Using the largest member as the frame holds the unchanged scaffold
+    // absolutely still when the property slider extends or retracts the tail.
+    for(const a of atoms) {
+      if(a.cap&&a.layer!==4) continue;
+      const q=project(a.point),r=paletteRadius[a.element]*q.lens;
+      left=Math.min(left,q.x-r);right=Math.max(right,q.x+r);
+      top=Math.min(top,q.y-r);bottom=Math.max(bottom,q.y+r);
+    }
+    sceneScale=Math.min(w*.94/(right-left),h*.93/(bottom-top));
     midX=(left+right)/2;midY=(top+bottom)/2;
   }
   function world(point) {
@@ -132,66 +211,109 @@
     if(opacity<.008||r<.35) return;
     ctx.globalAlpha=opacity;ctx.drawImage(sprites[material],p.x-r,p.y-r,2*r,2*r);ctx.globalAlpha=1;
   }
-  function ringPlate(alpha) {
-    if(alpha<.008) return;
-    const corners=[[-1.70,-1.46,-.22],[1.66,-1.46,-.22],[1.66,1.47,-.22],[-1.70,1.47,-.22]].map(world);
-    ctx.globalAlpha=alpha;
-    ctx.beginPath();corners.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
-    const g=ctx.createLinearGradient(corners[3].x,corners[3].y,corners[1].x,corners[1].y);
-    g.addColorStop(0,'rgba(100,226,196,.24)');g.addColorStop(.45,'rgba(68,183,157,.10)');g.addColorStop(1,'rgba(60,191,164,.035)');
-    ctx.fillStyle=g;ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='rgba(136,237,205,.47)';ctx.stroke();ctx.globalAlpha=1;
+  function state(atom) {
+    if(!atom.layer) return {position:atom.point,amount:1};
+    const n=atom.layer;
+    const amount=atom.cap?clamp(1-Math.abs(length-n),0,1):clamp(length-n+1,0,1);
+    if(amount===1) return {position:atom.point,amount};
+    const k=length<n?Math.max(1,n-1):n;
+    const anchor=byId['C'+k].point;
+    return {position:between(anchor,atom.point,ease(amount)),amount};
   }
-  function motifLabel(p,kind,r,opacity) {
-    if(opacity<=0) return;
-    ctx.save();ctx.globalAlpha=opacity;ctx.translate(p.x,p.y);
-    ctx.fillStyle='#f2fcf9';ctx.strokeStyle='#d1f6e9';ctx.lineWidth=Math.max(1.3,r*.049);
+  function motifCenters() {
+    const sum=[0,0,0];
+    let mass=0;
+    for(let i=1;i<=4;i++) {
+      const t=clamp(length+1-i,0,1), xyz=byId['C'+i].point;
+      for(let k=0;k<3;k++) sum[k]+=t*xyz[k];
+      mass+=t;
+    }
+    return [ringCenter,esterCenter,sum.map(v=>v/mass)];
+  }
+  function label(p,kind,r,alpha) {
+    ctx.save();ctx.globalAlpha=alpha;ctx.translate(p.x,p.y);
+    ctx.fillStyle='#f1fffa';ctx.strokeStyle='#d3f3ec';ctx.lineWidth=Math.max(1.3,r*.045);
+    ctx.textBaseline='middle';ctx.textAlign='center';
+    ctx.font='600 '+Math.round(r*.40)+'px Arial, sans-serif';
     if(kind===0) {
+      const radius=.34*r,cy=-.19*r;
       ctx.beginPath();
-      for(let k=0;k<6;k++){
-        const angle=(k+.5)*Math.PI/3,x=Math.cos(angle)*r*.44,y=Math.sin(angle)*r*.44;
-        if(k===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      for(let i=0;i<6;i++) {
+        const a=(i+.5)*Math.PI/3,x=radius*Math.cos(a),y=cy+radius*Math.sin(a);
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
       }
-      ctx.closePath();ctx.stroke();ctx.beginPath();ctx.arc(0,0,r*.23,0,Math.PI*2);ctx.stroke();
+      ctx.closePath();ctx.stroke();ctx.beginPath();ctx.arc(0,cy,r*.175,0,2*Math.PI);ctx.stroke();
+      ctx.font='600 '+Math.round(r*.28)+'px Arial, sans-serif';ctx.fillText('Aryl–OH',0,r*.40);
     } else {
-      ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.font='600 '+Math.round(r*(kind===1?.36:.46))+'px Arial, sans-serif';
-      ctx.fillText(kind===1?'CC':'N',0,1);
+      ctx.fillText(kind===1?'Ester':compounds[Math.round(length)-1].alkyl,0,0);
     }
     ctx.restore();
   }
+  function drawAtomBond(a,b,order,alpha) {
+    const radiusScale=Math.min(a.screen.s,b.screen.s);
+    const r=radiusScale*(a.element==='H'||b.element==='H'?.052:.078);
+    if(order!==2){
+      bond(a.screen,b.screen,r,alpha,a.radius*.92,b.radius*.92);
+      return;
+    }
+    const dx=b.screen.x-a.screen.x,dy=b.screen.y-a.screen.y;
+    const distance=Math.hypot(dx,dy);
+    if(distance<.5) return;
+    for(const sign of [-1,1]) {
+      const factor=sign*radiusScale*.075/distance;
+      const offset=q=>({...q,x:q.x-dy*factor,y:q.y+dx*factor});
+      bond(offset(a.screen),offset(b.screen),r*.64,alpha,a.radius*.90,b.radius*.90);
+    }
+  }
+  // Inner alternating strokes identify the aromatic ring without obscuring
+  // the projected atoms or implying six double bonds.
+  function aromaticStrokes(visible,center,alpha) {
+    if(alpha<=0) return;
+    for(const [i,j] of [[1,2],[3,4],[5,6]]) {
+      const a=visible['R'+i].screen,b=visible['R'+j].screen;
+      const inner=q=>({...q,x:mix(q.x,center.x,.18),y:mix(q.y,center.y,.18)});
+      bond(inner(a),inner(b),a.s*.032,alpha*.83,a.s*.30,b.s*.30);
+    }
+  }
   function draw() {
     if(!w||!h) return;
-    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
-    composeView();
-    const f=progress, atomAlpha=1-clamp((f-.40)/.40,0,1);
-    const motifAlpha=clamp((f-.52)/.40,0,1);
-    const p=coordinates.map((point,i)=>world(point.map((v,k)=>mix(v,motifCenters[atomGroup[i]][k],f))));
-    const centers=motifCenters.map(world);
-    ringPlate((1-f)*(1-f));
-    const parts=[];
-    const radius=i=>(i>=9?.245:i===8?.458:.472)*p[i].s*(1-.45*f);
-    for(const [a,b] of bonds) {
-      if(atomAlpha<.008) continue;
-      const light=b>=9, ra=p[a], rb=p[b];
-      parts.push({depth:(ra.z+rb.z)/2-.007,paint:()=>bond(ra,rb,Math.min(ra.s,rb.s)*(light?.049:.075),atomAlpha,radius(a)*.93,radius(b)*.93)});
+    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);composeView();
+    const atomAlpha=1-ease((fold-.40)/.42),motifAlpha=ease((fold-.42)/.45);
+    const centers=motifCenters(),projectedCenters=centers.map(world);
+    const parts=[],visible={};
+    for(const atom of atoms) {
+      const {position,amount}=state(atom);
+      if(amount<=.001) continue;
+      const q=world(between(position,centers[atom.group],fold));
+      const radius=paletteRadius[atom.element]*q.s*(1-.4*fold)*(.45+.55*amount);
+      visible[atom.id]={element:atom.element,screen:q,amount,radius};
+      if(atomAlpha<=.001) continue;
+      const terminal=atom.layer===Math.round(length);
+      let material='carbon';
+      if(atom.element==='H')material='hydrogen';
+      else if(atom.element==='O')material='oxygen';
+      else if(atom.group===2)material=terminal?'tip':'alkyl';
+      parts.push({depth:q.z,paint:()=>ball(q,radius,material,atomAlpha*amount)});
     }
-    p.forEach((q,i)=>{
-      const rad=radius(i);
-      const material=i>=9?'hydrogen':i===8?'nitrogen':'carbon';
-      parts.push({depth:q.z,paint:()=>ball(q,rad,material,atomAlpha)});
-    });
-    if(motifAlpha>0) {
-      for(let g=0;g<2;g++) {
-        const a=centers[g],b=centers[g+1];
-        parts.push({depth:(a.z+b.z)/2-.08,paint:()=>bond(a,b,Math.min(a.s,b.s)*.071,motifAlpha,[.95,.75][g]*a.s*.95,[.75,.59][g]*b.s*.95)});
+    if(atomAlpha>.001) {
+      for(const [aId,bId,order] of bonds) {
+        const a=visible[aId],b=visible[bId];if(!a||!b)continue;
+        parts.push({depth:(a.screen.z+b.screen.z)/2-.014,
+          paint:()=>drawAtomBond(a,b,order,atomAlpha*Math.min(a.amount,b.amount))});
       }
-      for(let g=0;g<3;g++) {
-        const q=centers[g], r=[.95,.75,.59][g]*q.s;
-        parts.push({depth:q.z+.15,paint:()=>{
-          ball(q,r,['ring','linker','nitrogen'][g],motifAlpha);
-          motifLabel(q,g,r,motifAlpha);
-        }});
+      parts.push({depth:projectedCenters[0].z-.1,
+        paint:()=>aromaticStrokes(visible,projectedCenters[0],atomAlpha*(1-fold))});
+    }
+    if(motifAlpha>.001) {
+      for(let i=0;i<2;i++) {
+        const a=projectedCenters[i],b=projectedCenters[i+1];
+        parts.push({depth:(a.z+b.z)/2-.08,paint:()=>bond(a,b,Math.min(a.s,b.s)*.076,
+          motifAlpha,quotientRadii[i]*a.s*.94,quotientRadii[i+1]*b.s*.94)});
       }
+      projectedCenters.forEach((q,i)=>{
+        const r=quotientRadii[i]*q.s,mat=['ring','linker','tip'][i];
+        parts.push({depth:q.z+.15,paint:()=>{ball(q,r,mat,motifAlpha);label(q,i,r,motifAlpha);}});
+      });
     }
     parts.sort((a,b)=>a.depth-b.depth).forEach(part=>part.paint());
   }
@@ -200,21 +322,60 @@
     w=box.width;h=box.height;ratio=Math.min(window.devicePixelRatio||1,2.5);
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);draw();
   }
-  function select(value) {
-    target=value==='motifs'?1:0;
-    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===value)));
-    announcement.textContent=target?'Three units: a phenyl ring, a two-carbon linker, and an amine.':'Individual atoms and bonds in phenethylamine.';
-    canvas.setAttribute('aria-label',target?'Motif representation of phenethylamine: a phenyl ring, a two-carbon linker and an amine. Drag or use arrow keys to rotate.':'Ball-and-stick model of phenethylamine. Drag or use arrow keys to rotate.');
-    cancelAnimationFrame(frame);
-    const start=performance.now(),initial=progress,duration=700*Math.abs(target-initial);
-    if(reducedMotion.matches||duration<1){progress=target;draw();return;}
-    function animate(time){
-      const u=clamp((time-start)/duration,0,1);progress=mix(initial,target,u*u*(3-2*u));draw();
-      if(u<1) frame=requestAnimationFrame(animate);
-    }
-    frame=requestAnimationFrame(animate);
+  function advance(transition,now) {
+    const t=clamp((now-transition.start)/transition.duration,0,1);
+    return mix(transition.from,transition.to,smooth(t));
   }
-  buttons.forEach(b=>b.addEventListener('click',()=>select(b.dataset.mode)));
+  function animate(now) {
+    frame=0;
+    if(transitions.length) {
+      length=advance(transitions.length,now);
+      if(now>=transitions.length.start+transitions.length.duration) transitions.length=null;
+    }
+    if(transitions.fold) {
+      fold=advance(transitions.fold,now);
+      if(now>=transitions.fold.start+transitions.fold.duration) transitions.fold=null;
+    }
+    draw();
+    if(transitions.length||transitions.fold) frame=requestAnimationFrame(animate);
+  }
+  function transition(channel,from,to,duration) {
+    if(reducedMotion.matches||Math.abs(to-from)<.001) {
+      transitions[channel]=null;
+      if(channel==='fold')fold=to;else length=to;
+      draw();return;
+    }
+    transitions[channel]={from,to,start:performance.now(),duration};
+    if(!frame)frame=requestAnimationFrame(animate);
+  }
+  function describe() {
+    const compound=compounds[selected];
+    const details=representation
+      ? 'Illustrative motif grouping: a hydroxyphenyl ring, an ester, and a '+compound.alkyl.toLowerCase()+' group.'
+      : 'Ball-and-stick structure. The alkyl tail is highlighted in mint.';
+    canvas.setAttribute('aria-label',compound.name+'. '+details+' Drag or use arrow keys to rotate.');
+  }
+  function selectCompound() {
+    selected=clamp(Number(slider.value),0,3);
+    const compound=compounds[selected];
+    if(nameOutput)nameOutput.textContent=compound.name;
+    if(scoreOutput)scoreOutput.textContent=compound.logP;
+    slider.setAttribute('aria-valuetext',compound.name+', experimental log P '+compound.logP);
+    describe();
+    transition('length',length,selected+1,340+110*Math.abs(selected+1-length));
+  }
+  function selectMode(mode) {
+    representation=mode==='motifs'?1:0;
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    announcement.textContent=representation
+      ? 'Illustrative motifs: hydroxyphenyl, ester, and '+compounds[selected].alkyl.toLowerCase()+'.'
+      : 'Individual atoms and bonds. The alkyl tail is highlighted in mint.';
+    describe();
+    transition('fold',fold,representation,Math.max(180,700*Math.abs(representation-fold)));
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>selectMode(b.dataset.mode)));
+  slider.addEventListener('input',selectCompound);
+  slider.disabled=false;
   let pointer=null;
   canvas.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return;
@@ -237,5 +398,5 @@
   });
   if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);
   else window.addEventListener('resize',resize);
-  resize();
+  resize();selectCompound();
 })();

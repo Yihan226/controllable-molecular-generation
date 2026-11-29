@@ -11,8 +11,8 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%2307141b'/%3E%3Cpath d='m32 10 20 11v22L32 54 12 43V21Z' stroke='%2389e7cc' stroke-width='5' fill='none'/%3E%3C/svg%3E">
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="home.css">
-  <script src="assets/molecule.js" defer></script>
+  <link rel="stylesheet" href="home.css?v=parabens-1">
+  <script src="assets/molecule.js?v=parabens-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -38,18 +38,53 @@
             <a href="graphfdm/index.html">Explore GraphFDM <span class="link-arrow" aria-hidden="true"></span></a>
           </nav>
         </div>
-        <div id="molecule-viewer"></div>
+        <div class="molecular-exhibit">
+          <div id="molecule-viewer">
+            <noscript>
+              <table class="paraben-table">
+                <caption>Measured lipophilicity of four parabens</caption>
+                <thead><tr><th scope="col">Compound</th><th scope="col">logP</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Methylparaben</th><td>1.96</td></tr>
+                  <tr><th scope="row">Ethylparaben</th><td>2.47</td></tr>
+                  <tr><th scope="row">Propylparaben</th><td>3.04</td></tr>
+                  <tr><th scope="row">Butylparaben</th><td>3.57</td></tr>
+                </tbody>
+              </table>
+            </noscript>
+          </div>
+          <div class="property-panel">
+            <div class="property-legend">
+              <label for="property-slider">Target lipophilicity (logP)</label>
+              <span class="compound-reading"><span id="compound-name">Ethylparaben</span><span id="logp-value">2.47</span></span>
+            </div>
+            <div class="property-ruler">
+              <input type="range" id="property-slider" min="0" max="3" step="1" value="1" disabled
+                     aria-valuetext="Ethylparaben, logP 2.47">
+              <div class="property-stops" aria-hidden="true"><span>1.96</span><span>2.47</span><span>3.04</span><span>3.57</span></div>
+            </div>
+            <a class="data-source" href="https://www.canada.ca/content/dam/eccc/documents/pdf/pded/parabens/Draft-screening-assessment-parabens-group.pdf#page=12" aria-label="Data source: Health Canada, Table 3-1 (PDF)">Data source</a>
+          </div>
+        </div>
       </section>
 
       <section class="films" id="films" aria-labelledby="film-heading" tabindex="-1">
         <h2 class="sr-only" id="film-heading">Research films</h2>
-        <a class="film" href="comole/index.html#film" aria-label="Watch the CoMole film, 3 minutes">
+        <a class="film" href="comole/index.html#film">
           <img class="poster" src="assets/comole-poster.webp" alt="" width="1920" height="1080">
-          <span class="film-info"><strong>CoMole</strong><span class="duration"><i class="play" aria-hidden="true"></i>3:00</span></span>
+          <span class="film-info">
+            <strong>CoMole</strong>
+            <span class="duration"><span class="sr-only">Watch film, </span><i class="play" aria-hidden="true"></i>3:00</span>
+            <span class="film-description">Molecular foundation model · Motif-aware RL for reverse diffusion</span>
+          </span>
         </a>
-        <a class="film" href="graphfdm/index.html#film" aria-label="Watch the GraphFDM film, 3 minutes 39 seconds">
+        <a class="film" href="graphfdm/index.html#film">
           <img class="poster" src="assets/graphfdm-poster.webp" alt="" width="1920" height="1080">
-          <span class="film-info"><strong>GraphFDM</strong><span class="duration"><i class="play" aria-hidden="true"></i>3:39</span></span>
+          <span class="film-info">
+            <strong>GraphFDM</strong>
+            <span class="duration"><span class="sr-only">Watch film, </span><i class="play" aria-hidden="true"></i>3:39</span>
+            <span class="film-description">Multi-property control · Forward RL via weighted denoising</span>
+          </span>
         </a>
       </section>
     </main>
